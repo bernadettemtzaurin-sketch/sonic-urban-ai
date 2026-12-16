@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B2B2E">
 <title>SONIC Planta · visión para piso de producción</title>
+<script>window.SONIC_ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";</script>
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="planta.css">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
@@ -37,9 +38,8 @@
 
  <section id="zonaCfg" class="card" hidden>
   <h3>Área acordonada</h3>
-  <p class="m">SONIC marca el área con los conos que ve. Si no hay conos, arrastra sobre la imagen para dibujarla.</p>
+  <p class="m">Arrastra sobre la imagen para dibujar el área acordonada o la plataforma.</p>
   <div class="seg">
-   <label><input type="checkbox" id="useCones" checked> Usar conos para marcar el área</label>
    <label><input type="radio" name="zmode" value="restringida" checked> Área acordonada o restringida: alertar si entra alguien</label>
    <label><input type="radio" name="zmode" value="puesto"> Puesto o plataforma con vigilancia: alertar si se queda sin personal</label>
   </div>
@@ -60,7 +60,7 @@
 
  <section class="card"><h3>Estado</h3><div id="mods"></div><div id="error" class="error" hidden></div></section>
 
- <p class="note">Demo de piso de producción. El análisis corre en este teléfono: las imágenes no se suben a ningún servidor y desaparecen al cerrar la página. Personas, objetos y equipo de cómputo con un modelo general; casco, chaleco y conos con un modelo de equipo de seguridad. Los resultados son indicativos: en una planta real se ajustan con fotos del propio sitio.</p>
+ <p class="note">Demo de piso de producción. El análisis corre en este teléfono: las imágenes no se suben a ningún servidor y desaparecen al cerrar la página. Funciona con modelos RF-DETR de licencia abierta (Apache 2.0): uno general para personas, objetos y equipo de cómputo, y uno de seguridad que revisa casco y chaleco persona por persona. La primera vez descarga unos 85 MB; ábrela con wifi. Los resultados son indicativos: en una planta real se ajustan con fotos del propio sitio.</p>
 </main>
 <script type="module" src="planta.js"></script>
 </body></html>

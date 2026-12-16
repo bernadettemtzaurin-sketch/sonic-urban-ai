@@ -1,13 +1,15 @@
-// C Pro CD — copia de SONIC Planta con la marca C Pro CD.
-// Tres modos: equipo de seguridad (casco/chaleco), personal en área, verificación de instalación.
+// C Pro CD — versión de mostrador para planta (Bendix): visión general, casco y chaleco, áreas acordonadas y montacargas.
 // Todo corre en el navegador con ONNX Runtime Web; nada se sube a un servidor.
 import { Camera } from '../camera.js';
 import { RFDetrGeneral, RFDetrPPE } from '../planta/rfdetr.js';
+import { Almacen, ES as ES_ALM } from './almacen.js';
 
 const CFG = {
   generalUrl: '../planta/modelos/rfdetr-nano.onnx',          // RF-DETR Nano COCO (Roboflow / onnx-community, Apache-2.0)
   eppDetUrl: '../planta/modelos/epp-rfdetr-small.onnx',      // PPE RF-DETR Small (Infra Intelligence, Apache-2.0)
   eppClsUrl: '../planta/modelos/casco-clasificador.onnx',    // clasificador de casco DINOv2 + SVM (Apache-2.0)
+  almacenUrl: './modelos/almacen-yolov8n.onnx',             // montacargas, conos, tarimas (YOLOv8n, AGPL-3.0)
+  proximity: 0.6,          // persona a menos de 0.6 × ancho del montacargas → alerta
   ortWasm: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/',
   personConf: 0.5,
   persistence: 3,          // análisis seguidos antes de generar un evento con cámara
@@ -16,22 +18,13 @@ const CFG = {
   minIntervalMs: 300, maxIntervalMs: 2500
 };
 
-const ITEMS = [
-  { cls: 'tv', label: 'Monitor / pantalla', on: true },
-  { cls: 'keyboard', label: 'Teclado', on: true },
-  { cls: 'mouse', label: 'Mouse', on: true },
-  { cls: 'laptop', label: 'Laptop', on: false },
-  { cls: 'cell phone', label: 'Celular / terminal', on: false },
-  { cls: 'chair', label: 'Silla', on: false }
-];
 // Nombres en español de las 80 clases COCO del modelo general
 const ES = {person:'persona',bicycle:'bicicleta',car:'auto',motorcycle:'moto',airplane:'avión',bus:'autobús',train:'tren',truck:'camión',boat:'lancha','traffic light':'semáforo','fire hydrant':'hidrante','stop sign':'alto','parking meter':'parquímetro',bench:'banca',bird:'ave',cat:'gato',dog:'perro',horse:'caballo',sheep:'oveja',cow:'vaca',elephant:'elefante',bear:'oso',zebra:'cebra',giraffe:'jirafa',backpack:'mochila',umbrella:'paraguas',handbag:'bolsa',tie:'corbata',suitcase:'maleta',frisbee:'frisbee',skis:'esquís',snowboard:'snowboard','sports ball':'balón',kite:'papalote','baseball bat':'bate','baseball glove':'guante de béisbol',skateboard:'patineta',surfboard:'tabla de surf','tennis racket':'raqueta',bottle:'botella','wine glass':'copa',cup:'taza',fork:'tenedor',knife:'cuchillo',spoon:'cuchara',bowl:'tazón',banana:'plátano',apple:'manzana',sandwich:'sándwich',orange:'naranja',broccoli:'brócoli',carrot:'zanahoria','hot dog':'hot dog',pizza:'pizza',donut:'dona',cake:'pastel',chair:'silla',couch:'sillón','potted plant':'planta',bed:'cama','dining table':'mesa',toilet:'inodoro',tv:'monitor',laptop:'laptop',mouse:'mouse',remote:'control',keyboard:'teclado','cell phone':'celular',microwave:'microondas',oven:'horno',toaster:'tostador',sink:'lavabo',refrigerator:'refrigerador',book:'libro',clock:'reloj',vase:'florero',scissors:'tijeras','teddy bear':'peluche','hair drier':'secadora',toothbrush:'cepillo'};
 const es = c => ES[c] || c;
 const HELP = {
   gen: 'Visión general: reconoce 80 tipos de objetos (personas, vehículos, herramientas de oficina, equipo de cómputo…) y lleva el conteo en vivo.',
   epp: 'Revisa a cada persona: ¿trae casco y chaleco? Si alguien entra sin ellos, se registra el evento con foto.',
-  zona: 'Vigila una plataforma o zona acordonada: dibuja el área con el dedo y C Pro CD avisa si alguien entra sin autorización o si el puesto se queda solo.',
-  inst: 'El técnico apunta a la estación terminada: C Pro CD verifica que el equipo esté en su lugar y guarda la foto como evidencia de instalación.'
+  zona: 'Vigila áreas acordonadas, plataformas y pasillos: marca el área con los conos que ve (o la dibujas con el dedo), avisa si entra alguien o un montacargas, y alerta cuando una persona está demasiado cerca de un montacargas.'
 };
 
 const $ = id => document.getElementById(id);
@@ -40,8 +33,9 @@ const cam = new Camera(video);
 if (window.ort) { window.ort.env.wasm.wasmPaths = window.SONIC_ORT_WASM || CFG.ortWasm; }
 const general = new RFDetrGeneral(window.ort, CFG.generalUrl);
 const ppe = new RFDetrPPE(window.ort, CFG.eppDetUrl, CFG.eppClsUrl);
+const alm = new Almacen(window.ort, CFG.almacenUrl);
 let mode = 'gen', running = false, usingStill = false, busy = false, interval = 500;
-let last = { persons: [], gen: [], epp: [], people: [] };
+let last = { persons: [], gen: [], epp: [], people: [], alm: [] };
 let zone = { x: 0.3, y: 0.25, w: 0.4, h: 0.7 };
 let streak = {}, lastEvent = {}, emptySince = null, events = [];
 const frameCv = document.createElement('canvas');
@@ -51,34 +45,36 @@ function setMode(m) {
   mode = m; streak = {}; emptySince = null;
   document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
   $('modeHelp').textContent = HELP[m];
-  $('zonaCfg').hidden = m !== 'zona'; $('instCfg').hidden = m !== 'inst';
+  $('zonaCfg').hidden = m !== 'zona';
   document.body.classList.toggle('zona', m === 'zona');
   $('sum').hidden = m !== 'gen';
-  if (m === 'epp' && ppe.status === 'pendiente' && (running || usingStill)) { say('Cargando modelo de seguridad…'); loadModels(true).then(() => { say(''); if (usingStill) analyze(); }); }
+  const need = m === 'epp' ? ppe : m === 'zona' ? alm : null;
+  if (need && need.status === 'pendiente' && (running || usingStill)) { say('Cargando modelo…'); loadModels(m).then(() => { say(''); if (usingStill) analyze(); }); }
   if (usingStill) analyze(); else draw();
 }
 document.querySelectorAll('.modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-$('checklist').innerHTML = ITEMS.map((it, i) => `<label id="it${i}"><input type="checkbox" data-i="${i}" ${it.on ? 'checked' : ''}> ${it.label}</label>`).join('');
-$('checklist').onchange = e => { ITEMS[e.target.dataset.i].on = e.target.checked; streak = {}; if (usingStill) analyze(); };
-document.querySelectorAll('input[name=zmode]').forEach(r => r.onchange = () => { streak = {}; emptySince = null; if (usingStill) analyze(); });
+document.querySelectorAll('input[name=zmode]').forEach(r => r.onchange = () => { streak = {}; emptySince = null; if (usingStill) analyze(); else draw(); });
+$('useCones').onchange = () => { streak = {}; if (usingStill) analyze(); else draw(); };
 
 function say(t, err = false) { $('msg').textContent = t; $('msg').hidden = !t; $('error').hidden = !err; if (err) $('error').textContent = t; }
 function renderMods() {
   const row = (n, s, ok) => `<div><span>${n}</span><b class="${ok === true ? 'ok' : ok === false ? 'no' : 'wait'}">${ok === true ? '●' : ok === false ? '✕' : '○'} ${s}</b></div>`;
   const st = m => m.status === 'listo' ? true : m.status === 'error' ? false : null;
-  const g = st(general), e = st(ppe);
+  const g = st(general), e = st(ppe), a = st(alm);
   $('mods').innerHTML = row('Cámara', cam.active ? 'activa' : usingStill ? 'foto' : 'apagada', cam.active || usingStill ? true : null) +
     row('RF-DETR general (personas y equipo)', general.status, g) +
     row('RF-DETR seguridad (casco, chaleco)', ppe.status, e) +
-    [general, ppe].filter(m => m.error).map(m => `<small>${m.error}</small>`).join('');
+    row('Montacargas y conos (YOLOv8)', alm.status, a) +
+    [general, ppe, alm].filter(m => m.error).map(m => `<small>${m.error}</small>`).join('');
   $('ai').textContent = g ? 'ON' : 'OFF';
 }
 
 /* ---------- modelos ---------- */
-async function loadModels(needPPE) {
-  const jobs = [];
-  if (general.status !== 'listo' && general.status !== 'cargando…') jobs.push(general.load().catch(err => say('No se pudo cargar el modelo general: ' + err.message, true)));
-  if (needPPE && ppe.status !== 'listo' && ppe.status !== 'cargando…') jobs.push(ppe.load().catch(err => say('No se pudo cargar el modelo de seguridad: ' + err.message, true)));
+async function loadModels(m) {
+  const jobs = [], go = (x, n) => { if (x.status !== 'listo' && x.status !== 'cargando…') jobs.push(x.load().catch(err => say(`No se pudo cargar ${n}: ${err.message}`, true))); };
+  go(general, 'el modelo general');
+  if (m === 'epp') go(ppe, 'el modelo de seguridad');
+  if (m === 'zona') go(alm, 'el modelo de montacargas');
   renderMods(); const t = setInterval(renderMods, 500);
   await Promise.all(jobs); clearInterval(t); renderMods();
 }
@@ -96,13 +92,14 @@ async function analyze() {
     const [w, h] = size(); if (!w || !h) return;
     frameCv.width = w; frameCv.height = h; frameCv.getContext('2d').drawImage(src(), 0, 0, w, h);
     const t0 = performance.now();
-    if (mode === 'epp' && ppe.status === 'pendiente') loadModels(true);
+
     const gen = general.status === 'listo' ? await general.detect(frameCv, w, h) : [];
     const res = mode === 'epp' && ppe.status === 'listo' ? await ppe.detect(frameCv, w, h) : { workers: [], parts: [] };
+    const almD = mode === 'zona' && alm.status === 'listo' ? await alm.detect(frameCv, w, h) : [];
     const ms = performance.now() - t0; $('inf').textContent = Math.round(ms);
     interval = Math.min(CFG.maxIntervalMs, Math.max(CFG.minIntervalMs, ms * 1.2));
     const persons = gen.filter(d => d.label === 'person' && d.conf >= CFG.personConf);
-    last = { gen, epp: res.parts, persons, people: mode === 'epp' ? res.workers : persons };
+    last = { gen, epp: res.parts, persons, people: mode === 'epp' ? res.workers : persons, alm: almD };
     rules(w, h);
   } catch (err) { say('Error de análisis: ' + err.message, true); }
   finally { busy = false; draw(); }
@@ -135,30 +132,42 @@ function rules(w, h) {
     if (bump('novest', noVest > 0)) emit('novest', 'Persona sin chaleco', false, `${noVest} de ${near.length} sin chaleco`);
     if (bump('okepp', near.length > 0 && near.every(p => p.helmet === 'on' && p.vest === 'on'))) emit('okepp', 'Equipo de seguridad completo', true, `${near.length} persona(s) con casco y chaleco`);
   } else if (mode === 'zona') {
-    const inside = P.filter(p => inZone(p.box, w, h)).length;
-    last.inside = inside;
-    const restr = document.querySelector('input[name=zmode]:checked').value === 'restringida';
-    if (restr) { if (bump('enter', inside > 0)) emit('enter', 'Entrada a área restringida', false, `${inside} persona(s) dentro del área`); }
+    coneZone(w, h);
+    const forks = last.alm.filter(d => d.label === 'forklift');
+    const rule = document.querySelector('input[name=zmode]:checked').value;
+    const inside = P.filter(p => inZone(p.box, w, h)).length, forkIn = forks.filter(f => inZone(f.box, w, h)).length;
+    last.inside = inside; last.forkIn = forkIn;
+    if (rule === 'restringida') { if (bump('enter', inside > 0)) emit('enter', 'Persona en área acordonada', false, `${inside} persona(s) dentro del área`); }
+    else if (rule === 'peatonal') { if (bump('fork', forkIn > 0)) emit('fork', 'Montacargas en zona peatonal', false, `${forkIn} montacargas dentro del pasillo peatonal`); }
     else {
       if (inside > 0) emptySince = null; else if (emptySince === null) emptySince = Date.now();
       const empty = usingStill ? inside === 0 : emptySince !== null && Date.now() - emptySince > CFG.emptyPostMs;
       if (empty && bump('empty', true)) emit('empty', 'Puesto sin personal', false, usingStill ? 'Nadie en el puesto' : `Sin personal por más de ${CFG.emptyPostMs / 1000} s`);
       if (!empty) streak.empty = 0;
     }
-  } else {
-    const req = ITEMS.filter(i => i.on), seen = req.filter(i => last.gen.some(d => d.label === i.cls));
-    last.seen = new Set(seen.map(i => i.cls));
-    ITEMS.forEach((it, i) => $('it' + i).classList.toggle('seen', last.seen.has(it.cls)));
-    if (bump('inst', req.length > 0 && seen.length === req.length)) emit('inst', 'Estación instalada', true, `Verificado: ${seen.map(i => i.label).join(', ')}`);
+    // Siempre: persona demasiado cerca de un montacargas
+    const near = P.filter(p => forks.some(f => gap(p.box, f.box) < CFG.proximity * (f.box[2] - f.box[0]) && !(p.box[0] >= f.box[0] && p.box[2] <= f.box[2] && p.box[3] <= f.box[3])));
+    last.nearFork = new Set(near);
+    if (bump('near', near.length > 0)) emit('near', 'Persona cerca de montacargas', false, `${near.length} persona(s) a poca distancia de un montacargas`);
   }
 }
 // Punto de apoyo (pies): una persona está en el área si está parada dentro de ella
-function inZone(b, w, h) { const z = zone, cx = (b[0] + b[2]) / 2, cy = b[3]; return cx >= z.x * w && cx <= (z.x + z.w) * w && cy >= z.y * h && cy <= (z.y + z.h) * h; }
+// Distancia entre dos cajas (0 si se tocan)
+function gap(a, b) { const dx = Math.max(0, a[0] - b[2], b[0] - a[2]), dy = Math.max(0, a[1] - b[3], b[1] - a[3]); return Math.hypot(dx, dy); }
+// Con dos conos o más, el área es el rectángulo que forman (más un margen arriba, para la altura de las personas)
+function coneZone(w, h) {
+  last.cones = last.alm.filter(d => d.label === 'traffic cone');
+  if (!$('useCones').checked || last.cones.length < 2) { last.coneZone = null; return; }
+  const xs = last.cones.flatMap(d => [d.box[0], d.box[2]]), ys = last.cones.flatMap(d => [d.box[1], d.box[3]]);
+  const x1 = Math.min(...xs), x2 = Math.max(...xs), y2 = Math.max(...ys), y1 = Math.max(0, Math.min(...ys) - 0.1 * h);
+  last.coneZone = { x: x1 / w, y: y1 / h, w: (x2 - x1) / w, h: (y2 - y1) / h };
+}
+function inZone(b, w, h) { const z = last.coneZone || zone, cx = (b[0] + b[2]) / 2, cy = b[3]; return cx >= z.x * w && cx <= (z.x + z.w) * w && cy >= z.y * h && cy <= (z.y + z.h) * h; }
 
 /* ---------- dibujo ---------- */
 function view() {
   const [w, h] = size(), dpr = devicePixelRatio || 1, W = ov.clientWidth, H = ov.clientHeight;
-  if (ov.width !== Math.round(W * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); }
+  if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); }
   const s = (usingStill ? Math.min(W / w, H / h) : Math.max(W / w, H / h)) * dpr;
   return { w, h, s, ox: (W * dpr - w * s) / 2, oy: (H * dpr - h * s) / 2, dpr };
 }
@@ -181,17 +190,14 @@ function paintBoxes(c, s, ox, oy, dpr = 1) {
     }
   } else if (mode === 'zona') {
     const [w, h] = [frameCv.width || size()[0], frameCv.height || size()[1]];
-    const restr = document.querySelector('input[name=zmode]:checked').value === 'restringida';
-    const zc = restr ? (last.inside ? '#C9614A' : '#E8A33D') : (last.inside ? '#8DBF6F' : '#C9614A');
-    const z = zone;
+    const rule = document.querySelector('input[name=zmode]:checked').value;
+    const bad = rule === 'restringida' ? last.inside : rule === 'peatonal' ? last.forkIn : !last.inside;
+    const zc = bad ? '#C9614A' : '#E8A33D', z = last.coneZone || zone;
+    const name = { restringida: 'ÁREA ACORDONADA', peatonal: 'PASILLO PEATONAL', puesto: 'PUESTO' }[rule] + (last.coneZone ? ' · por conos' : '');
     c.fillStyle = zc + '22'; c.fillRect(ox + z.x * w * s, oy + z.y * h * s, z.w * w * s, z.h * h * s);
-    box([z.x * w, z.y * h, (z.x + z.w) * w, (z.y + z.h) * h], zc, restr ? 'ÁREA ACORDONADA' : 'PUESTO', true);
-    for (const p of last.persons) box(p.box, inZone(p.box, w, h) ? '#E4DCC9' : '#7f8c8d', 'persona');
-  } else {
-    for (const d of last.gen) {
-      const it = ITEMS.find(i => i.cls === d.label);
-      if (it) box(d.box, it.on ? '#8DBF6F' : '#7f8c8d', it.label);
-    }
+    box([z.x * w, z.y * h, (z.x + z.w) * w, (z.y + z.h) * h], zc, name, true);
+    for (const d of last.alm) box(d.box, d.label === 'forklift' ? '#5BA4E6' : '#E8A33D', `${ES_ALM[d.label] || d.label} ${Math.round(d.conf * 100)}%`, d.label !== 'forklift');
+    for (const p of last.persons) box(p.box, last.nearFork?.has(p) ? '#C9614A' : inZone(p.box, w, h) ? '#E4DCC9' : '#7f8c8d', last.nearFork?.has(p) ? '¡cerca de montacargas!' : 'persona');
   }
 }
 function draw() {
@@ -208,10 +214,11 @@ function draw() {
     if (near.length) { const ok = near.filter(p => p.helmet === 'on' && p.vest === 'on').length;
       k.push(`<span class="${ok === near.length ? 'ok' : 'no'}">Cumplimiento ${Math.round(100 * ok / near.length)}%</span>`); }
   } else if (mode === 'zona') {
-    k.push(`<span class="${last.inside ? 'ok' : ''}">${last.inside || 0} en el área</span>`, `<span>${last.persons.length} en cámara</span>`);
-  } else {
-    const req = ITEMS.filter(i => i.on), n = req.filter(i => last.seen?.has(i.cls)).length;
-    k.push(`<span class="${req.length && n === req.length ? 'ok' : 'no'}">Instalación ${n}/${req.length}</span>`);
+    const nf = last.alm.filter(d => d.label === 'forklift').length;
+    k.push(`<span>${last.inside || 0} persona(s) en el área</span>`, `<span>${nf} montacargas</span>`);
+    if (last.coneZone) k.push(`<span class="ok">${last.cones.length} conos marcan el área</span>`);
+    if (last.nearFork?.size) k.push(`<span class="no">${last.nearFork.size} cerca de montacargas</span>`);
+    if (alm.status !== 'listo') k.push(`<span class="no">Montacargas: ${alm.status}</span>`);
   }
   $('kpi').innerHTML = k.join('');
 }
@@ -235,7 +242,7 @@ function renderLog() {
 }
 $('clear').onclick = () => { events = []; renderLog(); };
 $('csv').onclick = () => {
-  const modo = { gen: 'General', epp: 'Casco y chaleco', zona: 'Área acordonada', inst: 'Instalación' };
+  const modo = { gen: 'General', epp: 'Casco y chaleco', zona: 'Área y montacargas' };
   const rows = [['Fecha y hora', 'Modo', 'Evento', 'Resultado', 'Detalle'], ...events.map(e => [e.time.toLocaleString('es-MX'), modo[e.mode], e.label, e.ok ? 'OK' : 'ALERTA', e.detail])];
   const csv = '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
   if (window.SONIC_SOLO_FOTO) { navigator.clipboard.writeText(csv.slice(1)).then(() => { $('csv').textContent = 'Copiado ✓'; setTimeout(() => $('csv').textContent = 'Copiar reporte', 2000); }, () => { $('csv').textContent = 'No se pudo copiar'; }); return; }
@@ -249,13 +256,13 @@ $('start').onclick = async () => {
   try {
     say('Activando cámara…'); usingStill = false; still.style.display = 'none'; video.style.display = 'block'; $('stage').style.aspectRatio = ''; $('stage').style.height = '';
     await cam.start(); renderMods(); say('Cargando modelos… (la primera vez tarda un poco)');
-    await loadModels(mode === 'epp'); say('');
+    await loadModels(mode); say('');
     running = true; $('live').textContent = '● EN VIVO'; $('live').className = 'live on';
     $('start').disabled = true; $('stop').disabled = false; streak = {}; loop();
   } catch (err) { say(err.message, true); }
 };
 $('stop').onclick = () => {
-  running = false; cam.stop(); last = { persons: [], gen: [], epp: [], people: [] }; draw();
+  running = false; cam.stop(); last = { persons: [], gen: [], epp: [], people: [], alm: [] }; draw();
   $('live').textContent = '● OFF'; $('live').className = 'live off'; $('start').disabled = false; $('stop').disabled = true;
   say('Detenido'); renderMods();
 };
@@ -267,7 +274,7 @@ $('photo').onchange = async e => {
   still.getContext('2d').drawImage(img, 0, 0, still.width, still.height);
   usingStill = true; video.style.display = 'none'; still.style.display = 'block';
   $('stage').style.aspectRatio = `${still.width} / ${still.height}`; $('stage').style.height = 'auto';
-  say('Cargando modelos…'); await loadModels(mode === 'epp'); say(''); streak = {};
+  say('Cargando modelos…'); await loadModels(mode); say(''); streak = {};
   await analyze(); renderMods(); e.target.value = '';
 };
 addEventListener('resize', draw);

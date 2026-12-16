@@ -1,6 +1,6 @@
 // C Pro CD — service worker: guarda la app y los modelos para abrir rápido y sin volver a descargar.
-const VERSION = 'cprocd-v1';
-const SHELL = ['./', './index.html', './cprocd.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+const VERSION = 'cprocd-v2';
+const SHELL = ['./', './index.html', './cprocd.js', './almacen.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   '../styles.css', '../camera.js', '../planta/planta.css', '../planta/rfdetr.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

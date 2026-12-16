@@ -19,8 +19,7 @@
  <nav class="modes" role="tablist">
   <button role="tab" data-mode="gen" aria-selected="true">◉ General</button>
   <button role="tab" data-mode="epp" aria-selected="false">⛑ Casco y chaleco</button>
-  <button role="tab" data-mode="zona" aria-selected="false">▣ Área acordonada</button>
-  <button role="tab" data-mode="inst" aria-selected="false">🖥 Instalación</button>
+  <button role="tab" data-mode="zona" aria-selected="false">▣ Área y montacargas</button>
  </nav>
  <p id="modeHelp" class="help"></p>
 
@@ -42,19 +41,16 @@
  </div>
 
  <section id="zonaCfg" class="card" hidden>
-  <h3>Área acordonada</h3>
-  <p class="m">Arrastra sobre la imagen para dibujar el área acordonada o la plataforma.</p>
+  <h3>Área y montacargas</h3>
+  <p class="m">C Pro CD marca el área con los conos que ve. Si no hay conos, arrastra sobre la imagen para dibujarla. Siempre avisa si una persona está demasiado cerca de un montacargas.</p>
   <div class="seg">
-   <label><input type="radio" name="zmode" value="restringida" checked> Área acordonada o restringida: alertar si entra alguien</label>
-   <label><input type="radio" name="zmode" value="puesto"> Puesto o plataforma con vigilancia: alertar si se queda sin personal</label>
+   <label><input type="checkbox" id="useCones" checked> Usar conos para marcar el área</label>
+   <label><input type="radio" name="zmode" value="restringida" checked> Área acordonada o plataforma: alertar si entra una persona</label>
+   <label><input type="radio" name="zmode" value="peatonal"> Pasillo peatonal: alertar si entra un montacargas</label>
+   <label><input type="radio" name="zmode" value="puesto"> Puesto vigilado: alertar si se queda sin personal</label>
   </div>
  </section>
 
- <section id="instCfg" class="card" hidden>
-  <h3>Lista de verificación de la estación</h3>
-  <p class="m">Marca lo que debe quedar instalado. Cuando todo se vea en cámara, C Pro CD guarda la foto como evidencia.</p>
-  <div id="checklist" class="checks"></div>
- </section>
 
  <section class="card">
   <div class="head"><h3>⚡ Eventos</h3>
@@ -65,9 +61,9 @@
 
  <section class="card"><h3>Estado</h3><div id="mods"></div><div id="error" class="error" hidden></div></section>
 
- <p class="note">Demo de piso de producción. El análisis corre en este teléfono: las imágenes no se suben a ningún servidor y desaparecen al cerrar la página. Funciona con modelos RF-DETR de licencia abierta (Apache 2.0): uno general para personas, objetos y equipo de cómputo, y uno de seguridad que revisa casco y chaleco persona por persona. La primera vez descarga unos 85 MB; ábrela con wifi. Los resultados son indicativos: en una planta real se ajustan con fotos del propio sitio.</p>
+ <p class="note">Demo de piso de producción. El análisis corre en este teléfono: las imágenes no se suben a ningún servidor y desaparecen al cerrar la página. Usa modelos RF-DETR de licencia abierta (Apache 2.0) para personas, casco y chaleco, y un modelo YOLOv8 de almacén para montacargas, conos y tarimas. La primera vez descarga unos 100 MB; ábrela con wifi. Los resultados son indicativos: en una planta real se ajustan con fotos del propio sitio.</p>
 </main>
-<script type="module" src="cprocd.js"></script>
+<script type="module" src="cprocd.js?v=3"></script>
 <script>
 {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

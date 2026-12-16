@@ -158,7 +158,7 @@ function inZone(b, w, h) { const z = zone, cx = (b[0] + b[2]) / 2, cy = b[3]; re
 /* ---------- dibujo ---------- */
 function view() {
   const [w, h] = size(), dpr = devicePixelRatio || 1, W = ov.clientWidth, H = ov.clientHeight;
-  if (ov.width !== Math.round(W * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); }
+  if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); }
   const s = (usingStill ? Math.min(W / w, H / h) : Math.max(W / w, H / h)) * dpr;
   return { w, h, s, ox: (W * dpr - w * s) / 2, oy: (H * dpr - h * s) / 2, dpr };
 }

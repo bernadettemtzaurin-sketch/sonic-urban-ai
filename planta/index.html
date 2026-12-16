@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2B2E">
+<title>SONIC Planta · visión para piso de producción</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="planta.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+</head><body>
+<header><b>SONIC <span class="sub">PLANTA</span></b><span id="live" class="live off">● OFF</span></header>
+<main>
+ <nav class="modes" role="tablist">
+  <button role="tab" data-mode="gen" aria-selected="true">◉ SONIC</button>
+  <button role="tab" data-mode="epp" aria-selected="false">⛑ Casco y chaleco</button>
+  <button role="tab" data-mode="zona" aria-selected="false">▣ Área acordonada</button>
+  <button role="tab" data-mode="inst" aria-selected="false">🖥 Instalación</button>
+ </nav>
+ <p id="modeHelp" class="help"></p>
+
+ <div id="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="still"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="kpi" class="kpi"></div>
+  <div id="msg">Toca INICIAR para activar la cámara, o prueba con una foto</div>
+ </div>
+ <div id="perf">IA: <b id="ai">OFF</b> · Análisis: <b id="inf">—</b> ms</div>
+ <div id="sum" class="sum"></div>
+
+ <div class="row">
+  <button id="start" class="pri">INICIAR</button>
+  <button id="stop" disabled>DETENER</button>
+  <label class="btn" for="photo">FOTO</label>
+  <input id="photo" type="file" accept="image/*" hidden>
+ </div>
+
+ <section id="zonaCfg" class="card" hidden>
+  <h3>Área acordonada</h3>
+  <p class="m">SONIC marca el área con los conos que ve. Si no hay conos, arrastra sobre la imagen para dibujarla.</p>
+  <div class="seg">
+   <label><input type="checkbox" id="useCones" checked> Usar conos para marcar el área</label>
+   <label><input type="radio" name="zmode" value="restringida" checked> Área acordonada o restringida: alertar si entra alguien</label>
+   <label><input type="radio" name="zmode" value="puesto"> Puesto o plataforma con vigilancia: alertar si se queda sin personal</label>
+  </div>
+ </section>
+
+ <section id="instCfg" class="card" hidden>
+  <h3>Lista de verificación de la estación</h3>
+  <p class="m">Marca lo que debe quedar instalado. Cuando todo se vea en cámara, SONIC guarda la foto como evidencia.</p>
+  <div id="checklist" class="checks"></div>
+ </section>
+
+ <section class="card">
+  <div class="head"><h3>⚡ Eventos</h3>
+   <span><button id="csv" class="sm">Descargar reporte</button> <button id="clear" class="sm">Limpiar</button></span></div>
+  <div id="count">Eventos: 00</div>
+  <ul id="log"></ul>
+ </section>
+
+ <section class="card"><h3>Estado</h3><div id="mods"></div><div id="error" class="error" hidden></div></section>
+
+ <p class="note">Demo de piso de producción. El análisis corre en este teléfono: las imágenes no se suben a ningún servidor y desaparecen al cerrar la página. Personas, objetos y equipo de cómputo con un modelo general; casco, chaleco y conos con un modelo de equipo de seguridad. Los resultados son indicativos: en una planta real se ajustan con fotos del propio sitio.</p>
+</main>
+<script type="module" src="planta.js"></script>
+</body></html>

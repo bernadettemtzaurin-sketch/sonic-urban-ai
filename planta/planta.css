@@ -1,0 +1,23 @@
+.sub{color:var(--sol);font-size:13px;letter-spacing:.2em;margin-left:4px}
+.modes{display:flex;gap:6px;margin-bottom:8px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr)}
+.modes button{padding:10px 2px;font-size:12px;font-weight:600}
+.modes button[aria-selected="true"]{background:var(--sol);color:#20160A;border-color:var(--sol)}
+.help{font-size:12.5px;color:var(--mu);margin:0 0 8px;min-height:2.6em}
+#still{display:none}
+#overlay{touch-action:none}
+body.zona #overlay{pointer-events:auto;cursor:crosshair}
+.kpi{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.kpi span{background:rgba(0,0,0,.65);padding:4px 8px;font-size:12px;font-weight:700;border-left:3px solid var(--mu)}
+.kpi span.ok{border-color:var(--ok);color:var(--tx)}.kpi span.no{border-color:var(--bad);color:var(--tx)}
+.btn{font-weight:700;padding:13px 8px;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);flex:1;text-align:center;cursor:pointer}
+.m{color:var(--mu);font-size:12px;margin:0 0 8px}
+.seg label{display:block;font-size:13px;padding:5px 0}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.checks label{font-size:13px;padding:4px 0}
+.checks label.seen{color:var(--ok)}
+li .tag.no{border-color:var(--bad);color:var(--bad)}
+li .tag.ok{border-color:var(--ok);color:var(--ok)}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sum span{font-size:12px;padding:3px 8px;border:1px solid var(--ln);background:var(--bg)}
+.sum[hidden]{display:none}
+#stage #still{object-fit:contain}

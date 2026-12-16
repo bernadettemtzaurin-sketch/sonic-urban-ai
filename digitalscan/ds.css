@@ -1,0 +1,22 @@
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mu)}
+.grid2 input:not([type=range]),.grid2 select,.custom input{font:inherit;font-size:16px;padding:9px;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+.custom{display:flex;gap:6px;margin-top:10px}.custom input{flex:1;min-width:0}
+.checks label .sc{color:var(--mu);font-size:11px;margin-left:4px}
+.checks label.seen{color:var(--ok);font-weight:600}
+.checks label.miss{color:var(--bad)}
+li .site{color:var(--sol)}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mcard{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;font-size:13px}
+.mcard input{position:absolute;opacity:0;pointer-events:none}.mcard{position:relative}
+.mcard:has(input:checked){border-color:var(--sol);background:var(--bg2)}
+.mcard:has(input:focus-visible){outline:2px solid var(--sol)}
+.mcard b{font-size:14px}.mcard span{color:var(--tx)}.mcard small{color:var(--mu);font-size:11px}
+.scroll{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.cmp th,.cmp td{text-align:left;padding:7px 6px;border-top:1px solid var(--ln);vertical-align:top}
+.cmp th{color:var(--mu);font-weight:600}
+.cmp tr{cursor:pointer}.cmp tr.sel td{background:var(--bg2)}.cmp tr.sel td:first-child{box-shadow:inset 3px 0 var(--sol)}
+.cmp small{color:var(--mu)}
+#compare{flex:1}

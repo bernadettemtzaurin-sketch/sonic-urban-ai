@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2B2E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Digital Scan">
+<title>Digital Scan · verificación de instalaciones</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../planta/planta.css">
+<link rel="stylesheet" href="ds.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+</head><body>
+<header><b>DIGITAL <span class="sub">SCAN</span></b><span><button id="install" class="sm" hidden>Instalar app</button></span></header>
+<main>
+ <p class="help">El técnico toma la foto de la instalación terminada y Digital Scan verifica el equipo y guarda la evidencia. También compara cuatro modelos de IA sobre la misma foto, para decidir qué conviene entrenar.</p>
+
+ <section class="card">
+  <h3>Modelo</h3>
+  <div id="models" class="models"></div>
+  <p id="mdesc" class="m"></p>
+ </section>
+
+ <section class="card" id="owlOnly">
+  <h3>Servicio</h3>
+  <div class="grid2">
+   <label>Tipo de servicio
+    <select id="preset"></select></label>
+   <label>Cliente o sitio
+    <input id="site" placeholder="Ej. Planta 2, caseta norte"></label>
+   <label>Técnico
+    <input id="tech" placeholder="Nombre"></label>
+   <label>Sensibilidad
+    <input id="sens" type="range" min="5" max="30" value="12"><span id="sensv" class="m"></span></label>
+  </div>
+ </section>
+
+ <div id="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="still"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="kpi" class="kpi"></div>
+  <div id="msg">Toca CÁMARA para apuntar a la instalación, o FOTO para usar una de tu galería</div>
+ </div>
+ <div id="perf">IA: <b id="ai">OFF</b> · Análisis: <b id="inf">—</b> ms</div>
+
+ <div class="row">
+  <button id="cam" class="pri">CÁMARA</button>
+  <button id="shoot" disabled>CAPTURAR</button>
+  <label class="btn" for="photo">FOTO</label>
+  <input id="photo" type="file" accept="image/*" hidden>
+ </div>
+ <div class="row"><button id="compare">COMPARAR LOS 4 MODELOS</button></div>
+
+ <section class="card" id="cmp" hidden>
+  <h3>Comparación en esta foto</h3>
+  <div class="scroll"><table class="cmp"><thead><tr><th>Modelo</th><th>Tiempo</th><th>Qué encontró</th><th>Licencia</th></tr></thead><tbody id="cmpRows"></tbody></table></div>
+  <p class="m">Toca una fila para ver sus cuadros sobre la foto. Un modelo entrenado para la tarea es más rápido y preciso; uno sin entrenar sirve para explorar.</p>
+ </section>
+
+ <section class="card">
+  <h3>Lista de verificación <small class="m">(OWL-ViT)</small></h3>
+  <p class="m">Marca lo que debe verse en la foto. ✓ = encontrado.</p>
+  <div id="checklist" class="checks"></div>
+  <div class="custom">
+   <input id="extra" placeholder="Buscar otro equipo (en inglés, ej. fiber optic box)">
+   <button id="add" class="sm">Agregar</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="head"><h3>Evidencias</h3>
+   <span><button id="csv" class="sm">Descargar reporte</button> <button id="clear" class="sm">Limpiar</button></span></div>
+  <div id="count">Evidencias: 00</div>
+  <ul id="log"></ul>
+ </section>
+
+ <section class="card"><h3>Estado</h3><div id="mods"></div><div id="error" class="error" hidden></div></section>
+
+ <p class="note">Cada modelo se descarga la primera vez que lo usas (de 12 a 155 MB; ábrela con wifi) y queda guardado en el teléfono. El análisis corre en el teléfono y las fotos no se suben a ningún servidor. Los resultados son indicativos: con fotos de instalaciones reales de Compu Digital se puede entrenar un modelo propio, más rápido y preciso.</p>
+</main>
+<script type="module" src="ds.js"></script>
+<script>
+{
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let prompt = null; const b = document.getElementById('install');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; b.hidden = false; });
+  b.onclick = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; b.hidden = true; };
+  addEventListener('appinstalled', () => { b.hidden = true; });
+}
+</script>
+</body></html>

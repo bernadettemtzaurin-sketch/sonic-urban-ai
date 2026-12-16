@@ -2,25 +2,20 @@
 // Tres modos: equipo de seguridad (casco/chaleco), personal en área, verificación de instalación.
 // Todo corre en el navegador con ONNX Runtime Web; nada se sube a un servidor.
 import { Camera } from '../camera.js';
-import { Yolo } from '../yolo.js';
+import { RFDetrGeneral, RFDetrPPE } from './rfdetr.js';
 
 const CFG = {
-  general: { // YOLO26n COCO: personas y equipo de cómputo
-    modelUrl: 'https://huggingface.co/besit/yolo-onnx/resolve/main/yolo26n.onnx',
-    modelFallbackUrl: '../assets/yolo26n.onnx',
-    inputSize: 640, confidenceThreshold: 0.35,
-    ortWasmPath: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
-  },
-  epp: { url: './modelos/epp.onnx', inputSize: 640, conf: 0.25, iou: 0.5 },
-  personConf: 0.4,
+  generalUrl: './modelos/rfdetr-nano.onnx',          // RF-DETR Nano COCO (Roboflow / onnx-community, Apache-2.0)
+  eppDetUrl: './modelos/epp-rfdetr-small.onnx',      // PPE RF-DETR Small (Infra Intelligence, Apache-2.0)
+  eppClsUrl: './modelos/casco-clasificador.onnx',    // clasificador de casco DINOv2 + SVM (Apache-2.0)
+  ortWasm: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/',
+  personConf: 0.5,
   persistence: 3,          // análisis seguidos antes de generar un evento con cámara
   dedupMs: 10000,
   emptyPostMs: 5000,       // puesto sin personal durante este tiempo → evento
-  minIntervalMs: 300, maxIntervalMs: 2000
+  minIntervalMs: 300, maxIntervalMs: 2500
 };
 
-// Clases del modelo de equipo de seguridad (14)
-const EPP_NAMES = ['Caída','Guantes','Lentes','Casco','Escalera','Cubrebocas','Sin guantes','Sin lentes','Sin casco','Sin cubrebocas','Sin chaleco','Persona','Cono','Chaleco'];
 const ITEMS = [
   { cls: 'tv', label: 'Monitor / pantalla', on: true },
   { cls: 'keyboard', label: 'Teclado', on: true },
@@ -35,22 +30,21 @@ const es = c => ES[c] || c;
 const HELP = {
   gen: 'Visión general de SONIC: reconoce 80 tipos de objetos (personas, vehículos, herramientas de oficina, equipo de cómputo…) y lleva el conteo en vivo.',
   epp: 'Revisa a cada persona: ¿trae casco y chaleco? Si alguien entra sin ellos, se registra el evento con foto.',
-  zona: 'Vigila una plataforma o zona acordonada: marca el área con los conos que ve (o la dibujas) y avisa si alguien entra sin autorización o si el puesto se queda solo.',
+  zona: 'Vigila una plataforma o zona acordonada: dibuja el área con el dedo y SONIC avisa si alguien entra sin autorización o si el puesto se queda solo.',
   inst: 'El técnico apunta a la estación terminada: SONIC verifica que el equipo esté en su lugar y guarda la foto como evidencia de instalación.'
 };
 
 const $ = id => document.getElementById(id);
 const video = $('video'), still = $('still'), ov = $('overlay'), octx = ov.getContext('2d');
 const cam = new Camera(video);
-const general = new Yolo(CFG.general, window.ort);
-let eppSession = null, eppState = 'pendiente', eppError = '';
+if (window.ort) { window.ort.env.wasm.wasmPaths = window.SONIC_ORT_WASM || CFG.ortWasm; }
+const general = new RFDetrGeneral(window.ort, CFG.generalUrl);
+const ppe = new RFDetrPPE(window.ort, CFG.eppDetUrl, CFG.eppClsUrl);
 let mode = 'gen', running = false, usingStill = false, busy = false, interval = 500;
-let last = { persons: [], gen: [], epp: [], people: [], cones: [] };
+let last = { persons: [], gen: [], epp: [], people: [] };
 let zone = { x: 0.3, y: 0.25, w: 0.4, h: 0.7 };
 let streak = {}, lastEvent = {}, emptySince = null, events = [];
-const frameCv = document.createElement('canvas'), ecv = document.createElement('canvas');
-ecv.width = ecv.height = CFG.epp.inputSize;
-const ectx = ecv.getContext('2d', { willReadFrequently: true });
+const frameCv = document.createElement('canvas');
 
 /* ---------- interfaz ---------- */
 function setMode(m) {
@@ -60,88 +54,41 @@ function setMode(m) {
   $('zonaCfg').hidden = m !== 'zona'; $('instCfg').hidden = m !== 'inst';
   document.body.classList.toggle('zona', m === 'zona');
   $('sum').hidden = m !== 'gen';
+  if (m === 'epp' && ppe.status === 'pendiente' && (running || usingStill)) { say('Cargando modelo de seguridad…'); loadModels(true).then(() => { say(''); if (usingStill) analyze(); }); }
   if (usingStill) analyze(); else draw();
 }
 document.querySelectorAll('.modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('checklist').innerHTML = ITEMS.map((it, i) => `<label id="it${i}"><input type="checkbox" data-i="${i}" ${it.on ? 'checked' : ''}> ${it.label}</label>`).join('');
 $('checklist').onchange = e => { ITEMS[e.target.dataset.i].on = e.target.checked; streak = {}; if (usingStill) analyze(); };
 document.querySelectorAll('input[name=zmode]').forEach(r => r.onchange = () => { streak = {}; emptySince = null; if (usingStill) analyze(); });
-$('useCones').onchange = () => { streak = {}; if (usingStill) analyze(); else draw(); };
 
 function say(t, err = false) { $('msg').textContent = t; $('msg').hidden = !t; $('error').hidden = !err; if (err) $('error').textContent = t; }
 function renderMods() {
   const row = (n, s, ok) => `<div><span>${n}</span><b class="${ok === true ? 'ok' : ok === false ? 'no' : 'wait'}">${ok === true ? '●' : ok === false ? '✕' : '○'} ${s}</b></div>`;
-  const g = general.status === 'loaded' ? true : general.status === 'error' ? false : null;
-  const e = eppState === 'listo' ? true : eppState === 'error' ? false : null;
+  const st = m => m.status === 'listo' ? true : m.status === 'error' ? false : null;
+  const g = st(general), e = st(ppe);
   $('mods').innerHTML = row('Cámara', cam.active ? 'activa' : usingStill ? 'foto' : 'apagada', cam.active || usingStill ? true : null) +
-    row('Modelo general (personas y equipo)', general.status === 'loaded' ? 'listo' : general.status, g) +
-    row('Modelo de seguridad (casco, chaleco)', eppState, e) + (eppError ? `<small>${eppError}</small>` : '');
-  $('ai').textContent = g && e ? 'ON' : g || e ? 'PARCIAL' : 'OFF';
+    row('RF-DETR general (personas y equipo)', general.status, g) +
+    row('RF-DETR seguridad (casco, chaleco)', ppe.status, e) +
+    [general, ppe].filter(m => m.error).map(m => `<small>${m.error}</small>`).join('');
+  $('ai').textContent = g ? 'ON' : 'OFF';
 }
 
 /* ---------- modelos ---------- */
-async function loadModels() {
+async function loadModels(needPPE) {
   const jobs = [];
-  if (general.status !== 'loaded') jobs.push(general.load().catch(err => { say('No se pudo cargar el modelo general: ' + err.message, true); }));
-  if (!eppSession) {
-    eppState = 'cargando…';
-    jobs.push(window.ort.InferenceSession.create(CFG.epp.url, { executionProviders: ['wasm'] })
-      .then(s => { eppSession = s; eppState = 'listo'; })
-      .catch(err => { eppState = 'error'; eppError = err.message; }));
-  }
-  renderMods();
-  await Promise.all(jobs); renderMods();
+  if (general.status !== 'listo' && general.status !== 'cargando…') jobs.push(general.load().catch(err => say('No se pudo cargar el modelo general: ' + err.message, true)));
+  if (needPPE && ppe.status !== 'listo' && ppe.status !== 'cargando…') jobs.push(ppe.load().catch(err => say('No se pudo cargar el modelo de seguridad: ' + err.message, true)));
+  renderMods(); const t = setInterval(renderMods, 500);
+  await Promise.all(jobs); clearInterval(t); renderMods();
 }
 
-function iou(a, b) {
-  const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), x2 = Math.min(a[2], b[2]), y2 = Math.min(a[3], b[3]);
-  const i = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
-  return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i + 1e-6);
-}
-// Salida YOLOv8 cruda [1, 4+N, 8400] → cajas con NMS por clase
-function decodeV8(data, dims, m) {
-  const C = dims[1], A = dims[2], nc = C - 4, cand = [];
-  for (let j = 0; j < A; j++) {
-    let best = 0, cls = -1;
-    for (let c = 0; c < nc; c++) { const v = data[(4 + c) * A + j]; if (v > best) { best = v; cls = c; } }
-    if (best < CFG.epp.conf) continue;
-    const cx = data[j], cy = data[A + j], w = data[2 * A + j], h = data[3 * A + j];
-    const cl = (v, max) => Math.max(0, Math.min(max, v));
-    const box = [cl((cx - w / 2 - m.padX) / m.scale, m.w), cl((cy - h / 2 - m.padY) / m.scale, m.h), cl((cx + w / 2 - m.padX) / m.scale, m.w), cl((cy + h / 2 - m.padY) / m.scale, m.h)];
-    cand.push({ box, conf: best, cls, label: EPP_NAMES[cls] });
-  }
-  cand.sort((a, b) => b.conf - a.conf);
-  const out = [];
-  for (const d of cand) if (!out.some(o => o.cls === d.cls && iou(o.box, d.box) > CFG.epp.iou)) out.push(d);
-  return out;
-}
-async function detectEpp(src, w, h) {
-  const S = CFG.epp.inputSize, scale = Math.min(S / w, S / h);
-  const nw = Math.round(w * scale), nh = Math.round(h * scale), padX = (S - nw) >> 1, padY = (S - nh) >> 1;
-  ectx.fillStyle = 'rgb(114,114,114)'; ectx.fillRect(0, 0, S, S); ectx.drawImage(src, padX, padY, nw, nh);
-  const px = ectx.getImageData(0, 0, S, S).data, A = S * S, f = new Float32Array(3 * A);
-  for (let i = 0; i < A; i++) { f[i] = px[i * 4] / 255; f[A + i] = px[i * 4 + 1] / 255; f[2 * A + i] = px[i * 4 + 2] / 255; }
-  const res = await eppSession.run({ [eppSession.inputNames[0]]: new window.ort.Tensor('float32', f, [1, 3, S, S]) });
-  const o = res[eppSession.outputNames[0]];
-  return decodeV8(o.data, o.dims, { scale, padX, padY, w, h });
-}
 
 /* ---------- análisis ---------- */
 const src = () => usingStill ? still : video;
 const size = () => usingStill ? [still.width, still.height] : [video.videoWidth, video.videoHeight];
 const center = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 
-function matchEpp(persons, epp) {
-  return persons.map(p => {
-    const [x1, y1, x2, y2] = p.box, h = y2 - y1;
-    const inX = c => c[0] >= x1 && c[0] <= x2;
-    const head = d => { const c = center(d.box); return inX(c) && c[1] >= y1 - 0.12 * h && c[1] <= y1 + 0.35 * h; };
-    const torso = d => { const c = center(d.box); return inX(c) && c[1] >= y1 + 0.12 * h && c[1] <= y1 + 0.8 * h; };
-    const hat = epp.some(d => d.label === 'Casco' && head(d)) && !epp.some(d => d.label === 'Sin casco' && head(d) && d.conf > 0.5);
-    const vest = epp.some(d => d.label === 'Chaleco' && torso(d)) && !epp.some(d => d.label === 'Sin chaleco' && torso(d) && d.conf > 0.5);
-    return { ...p, hat, vest, far: h < 80 };
-  });
-}
 
 async function analyze() {
   if (busy) return; busy = true;
@@ -149,12 +96,13 @@ async function analyze() {
     const [w, h] = size(); if (!w || !h) return;
     frameCv.width = w; frameCv.height = h; frameCv.getContext('2d').drawImage(src(), 0, 0, w, h);
     const t0 = performance.now();
-    const gen = general.status === 'loaded' ? (await general.detect(frameCv, w, h)).detections : [];
-    const epp = (mode === 'epp' || mode === 'zona') && eppSession ? await detectEpp(frameCv, w, h) : [];
+    if (mode === 'epp' && ppe.status === 'pendiente') loadModels(true);
+    const gen = general.status === 'listo' ? await general.detect(frameCv, w, h) : [];
+    const res = mode === 'epp' && ppe.status === 'listo' ? await ppe.detect(frameCv, w, h) : { workers: [], parts: [] };
     const ms = performance.now() - t0; $('inf').textContent = Math.round(ms);
     interval = Math.min(CFG.maxIntervalMs, Math.max(CFG.minIntervalMs, ms * 1.2));
     const persons = gen.filter(d => d.label === 'person' && d.conf >= CFG.personConf);
-    last = { gen, epp, persons, people: mode === 'epp' ? matchEpp(persons, epp) : persons };
+    last = { gen, epp: res.parts, persons, people: mode === 'epp' ? res.workers : persons };
     rules(w, h);
   } catch (err) { say('Error de análisis: ' + err.message, true); }
   finally { busy = false; draw(); }
@@ -175,18 +123,17 @@ function emit(key, label, ok, detail) {
 
 function rules(w, h) {
   const P = last.people;
-  if (mode === 'zona') coneZone(w, h);
   if (mode === 'gen') {
     const cnt = {}; for (const d of last.gen) cnt[d.label] = (cnt[d.label] || 0) + 1;
     last.counts = cnt;
     $('sum').innerHTML = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${v} × ${es(k)}</span>`).join('') || '<span>Nada reconocido todavía</span>';
     if (bump('people', (cnt.person || 0) > 0)) emit('people', 'Personas detectadas', true, Object.entries(cnt).map(([k, v]) => `${v} ${es(k)}`).join(', '));
   } else if (mode === 'epp') {
-    const near = P.filter(p => !p.far);
-    const noHat = near.filter(p => !p.hat).length, noVest = near.filter(p => !p.vest).length;
+    const near = P;
+    const noHat = near.filter(p => p.helmet === 'off').length, noVest = near.filter(p => p.vest === 'off').length;
     if (bump('nohat', noHat > 0)) emit('nohat', 'Persona sin casco', false, `${noHat} de ${near.length} sin casco`);
     if (bump('novest', noVest > 0)) emit('novest', 'Persona sin chaleco', false, `${noVest} de ${near.length} sin chaleco`);
-    if (bump('okepp', near.length > 0 && !noHat && !noVest)) emit('okepp', 'Equipo de seguridad completo', true, `${near.length} persona(s) con casco y chaleco`);
+    if (bump('okepp', near.length > 0 && near.every(p => p.helmet === 'on' && p.vest === 'on'))) emit('okepp', 'Equipo de seguridad completo', true, `${near.length} persona(s) con casco y chaleco`);
   } else if (mode === 'zona') {
     const inside = P.filter(p => inZone(p.box, w, h)).length;
     last.inside = inside;
@@ -206,15 +153,7 @@ function rules(w, h) {
   }
 }
 // Punto de apoyo (pies): una persona está en el área si está parada dentro de ella
-function inZone(b, w, h) { const z = last.coneZone || zone, cx = (b[0] + b[2]) / 2, cy = b[3]; return cx >= z.x * w && cx <= (z.x + z.w) * w && cy >= z.y * h && cy <= (z.y + z.h) * h; }
-// Con dos conos o más, el área es el rectángulo que forman, extendido hacia el fondo de la escena
-function coneZone(w, h) {
-  last.cones = last.epp.filter(d => d.label === 'Cono');
-  if (!$('useCones').checked || last.cones.length < 2) { last.coneZone = null; return; }
-  const xs = last.cones.flatMap(d => [d.box[0], d.box[2]]), ys = last.cones.flatMap(d => [d.box[1], d.box[3]]);
-  const x1 = Math.min(...xs), x2 = Math.max(...xs), y2 = Math.max(...ys), y1 = Math.max(0, Math.min(...ys) - 0.15 * h);
-  last.coneZone = { x: x1 / w, y: y1 / h, w: (x2 - x1) / w, h: (y2 - y1) / h };
-}
+function inZone(b, w, h) { const z = zone, cx = (b[0] + b[2]) / 2, cy = b[3]; return cx >= z.x * w && cx <= (z.x + z.w) * w && cy >= z.y * h && cy <= (z.y + z.h) * h; }
 
 /* ---------- dibujo ---------- */
 function view() {
@@ -234,19 +173,19 @@ function paintBoxes(c, s, ox, oy, dpr = 1) {
   if (mode === 'gen') {
     for (const d of last.gen) box(d.box, d.label === 'person' ? '#E8A33D' : '#8DBF6F', `${es(d.label)} ${Math.round(d.conf * 100)}%`);
   } else if (mode === 'epp') {
-    for (const d of last.epp) if (['Casco', 'Chaleco', 'Lentes', 'Guantes'].includes(d.label)) box(d.box, '#E8A33D', null, true);
+    for (const d of last.epp) box(d.box, d.label === 'cabeza' ? '#C9614A' : '#E8A33D', null, true);
+    const m = v => v === 'on' ? '✓' : v === 'off' ? '✕' : '?';
     for (const p of last.people) {
-      const ok = p.hat && p.vest;
-      box(p.box, p.far ? '#9aa' : ok ? '#8DBF6F' : '#C9614A', p.far ? 'lejos' : `${p.hat ? '✓' : '✕'} casco  ${p.vest ? '✓' : '✕'} chaleco`);
+      const bad = p.helmet === 'off' || p.vest === 'off', ok = p.helmet === 'on' && p.vest === 'on';
+      box(p.box, bad ? '#C9614A' : ok ? '#8DBF6F' : '#9aa', `${m(p.helmet)} casco  ${m(p.vest)} chaleco`);
     }
   } else if (mode === 'zona') {
     const [w, h] = [frameCv.width || size()[0], frameCv.height || size()[1]];
     const restr = document.querySelector('input[name=zmode]:checked').value === 'restringida';
     const zc = restr ? (last.inside ? '#C9614A' : '#E8A33D') : (last.inside ? '#8DBF6F' : '#C9614A');
-    const z = last.coneZone || zone;
+    const z = zone;
     c.fillStyle = zc + '22'; c.fillRect(ox + z.x * w * s, oy + z.y * h * s, z.w * w * s, z.h * h * s);
-    box([z.x * w, z.y * h, (z.x + z.w) * w, (z.y + z.h) * h], zc, (restr ? 'ÁREA ACORDONADA' : 'PUESTO') + (last.coneZone ? ' · por conos' : ''), true);
-    for (const d of last.cones || []) box(d.box, '#E8A33D', 'cono');
+    box([z.x * w, z.y * h, (z.x + z.w) * w, (z.y + z.h) * h], zc, restr ? 'ÁREA ACORDONADA' : 'PUESTO', true);
     for (const p of last.persons) box(p.box, inZone(p.box, w, h) ? '#E4DCC9' : '#7f8c8d', 'persona');
   } else {
     for (const d of last.gen) {
@@ -263,14 +202,13 @@ function draw() {
   if (mode === 'gen') {
     const n = last.gen.length; k.push(`<span class="${n ? 'ok' : ''}">${n} objeto(s)</span>`, `<span>${last.counts?.person || 0} persona(s)</span>`);
   } else if (mode === 'epp') {
-    const near = last.people.filter(p => !p.far);
-    if (!eppSession) k.push(`<span class="no">Modelo de seguridad: ${eppState}</span>`);
+    const near = last.people;
+    if (ppe.status !== 'listo') k.push(`<span class="no">Modelo de seguridad: ${ppe.status}</span>`);
     k.push(`<span>${near.length} persona(s)</span>`);
-    if (near.length) { const ok = near.filter(p => p.hat && p.vest).length;
+    if (near.length) { const ok = near.filter(p => p.helmet === 'on' && p.vest === 'on').length;
       k.push(`<span class="${ok === near.length ? 'ok' : 'no'}">Cumplimiento ${Math.round(100 * ok / near.length)}%</span>`); }
   } else if (mode === 'zona') {
     k.push(`<span class="${last.inside ? 'ok' : ''}">${last.inside || 0} en el área</span>`, `<span>${last.persons.length} en cámara</span>`);
-    if (last.coneZone) k.push(`<span class="ok">${last.cones.length} conos</span>`); else if (!eppSession) k.push(`<span class="no">Conos: modelo ${eppState}</span>`);
   } else {
     const req = ITEMS.filter(i => i.on), n = req.filter(i => last.seen?.has(i.cls)).length;
     k.push(`<span class="${req.length && n === req.length ? 'ok' : 'no'}">Instalación ${n}/${req.length}</span>`);
@@ -300,6 +238,7 @@ $('csv').onclick = () => {
   const modo = { gen: 'SONIC general', epp: 'Casco y chaleco', zona: 'Área acordonada', inst: 'Instalación' };
   const rows = [['Fecha y hora', 'Modo', 'Evento', 'Resultado', 'Detalle'], ...events.map(e => [e.time.toLocaleString('es-MX'), modo[e.mode], e.label, e.ok ? 'OK' : 'ALERTA', e.detail])];
   const csv = '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+  if (window.SONIC_SOLO_FOTO) { navigator.clipboard.writeText(csv.slice(1)).then(() => { $('csv').textContent = 'Copiado ✓'; setTimeout(() => $('csv').textContent = 'Copiar reporte', 2000); }, () => { $('csv').textContent = 'No se pudo copiar'; }); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = `sonic-planta-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
 };
@@ -308,9 +247,9 @@ $('csv').onclick = () => {
 async function loop() { if (!running) return; await analyze(); setTimeout(loop, interval); }
 $('start').onclick = async () => {
   try {
-    say('Activando cámara…'); usingStill = false; still.style.display = 'none'; video.style.display = 'block';
+    say('Activando cámara…'); usingStill = false; still.style.display = 'none'; video.style.display = 'block'; $('stage').style.aspectRatio = ''; $('stage').style.height = '';
     await cam.start(); renderMods(); say('Cargando modelos… (la primera vez tarda un poco)');
-    await loadModels(); say('');
+    await loadModels(mode === 'epp'); say('');
     running = true; $('live').textContent = '● EN VIVO'; $('live').className = 'live on';
     $('start').disabled = true; $('stop').disabled = false; streak = {}; loop();
   } catch (err) { say(err.message, true); }
@@ -327,8 +266,14 @@ $('photo').onchange = async e => {
   still.width = Math.round(img.width * s); still.height = Math.round(img.height * s);
   still.getContext('2d').drawImage(img, 0, 0, still.width, still.height);
   usingStill = true; video.style.display = 'none'; still.style.display = 'block';
-  say('Cargando modelos…'); await loadModels(); say(''); streak = {};
+  $('stage').style.aspectRatio = `${still.width} / ${still.height}`; $('stage').style.height = 'auto';
+  say('Cargando modelos…'); await loadModels(mode === 'epp'); say(''); streak = {};
   await analyze(); renderMods(); e.target.value = '';
 };
 addEventListener('resize', draw);
+if (window.SONIC_SOLO_FOTO) {
+  $('start').hidden = $('stop').hidden = true;
+  $('msg').textContent = 'Toca FOTO para analizar una imagen de tu galería';
+  $('csv').textContent = 'Copiar reporte';
+}
 setMode('gen'); renderMods(); renderLog();

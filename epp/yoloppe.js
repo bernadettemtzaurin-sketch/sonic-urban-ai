@@ -1,3 +1,4 @@
+import { mkSession } from '../planta/rfdetr.js';
 // Modo YOLO de Vigía EPP.
 // - Personas: YOLO26n COCO (salida con NMS integrada, ../yolo.js).
 // - Equipo: YOLOv8m de seguridad (14 clases, AGPL-3.0), salida cruda [1, 18, 8400] con NMS aquí.
@@ -17,7 +18,7 @@ export class YoloPPE {
   async load() {
     this.status = 'cargando…';
     try {
-      this.s = await this.ort.InferenceSession.create(this.url, { executionProviders: ['wasm'] });
+      this.s = await mkSession(this.ort, this.url);
       this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = this.size;
       this.cx = this.cv.getContext('2d', { willReadFrequently: true });
       this.status = 'listo';

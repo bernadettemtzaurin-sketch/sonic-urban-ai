@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Digi-C">
 <title>Digi-C · casco y chaleco</title>
-<link rel="stylesheet" href="epp.css?v=1">
+<link rel="stylesheet" href="epp.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
 </head><body>
 <header>
@@ -22,6 +22,7 @@
   <div class="seg" role="radiogroup" aria-label="Modelo">
    <button data-model="rfdetr" aria-checked="true" role="radio">RF-DETR<small>Apache 2.0</small></button>
    <button data-model="yolo" aria-checked="false" role="radio">YOLO<small>AGPL-3.0</small></button>
+   <button data-model="general" aria-checked="false" role="radio">General<small>todo lo que ve</small></button>
   </div>
   <p id="mdesc" class="help"></p>
   <div class="req"><span>Exigir:</span>
@@ -36,6 +37,7 @@
   <canvas id="overlay"></canvas>
   <div id="msg">Toca CÁMARA o prueba con una FOTO</div>
  </div>
+ <div id="objs" class="objs"></div>
  <div class="row">
   <button id="start" class="pri">CÁMARA</button>
   <button id="stop" disabled>DETENER</button>
@@ -77,7 +79,8 @@
  <section class="card">
   <h2>Bitácora de incidencias <small id="logN"></small></h2>
   <div id="log" class="log"><p class="help">Sin incidencias todavía.</p></div>
-  <div class="row"><button id="csv">Descargar CSV</button><button id="clear">Borrar bitácora</button></div>
+  <div class="row"><button id="csv">Descargar CSV</button><button id="clear">Borrar y poner en cero</button></div>
+ <div id="big" class="big" hidden><div><img id="bigImg" alt="Foto de la incidencia"><div class="row"><a id="bigDl" class="btn">Descargar foto</a><button id="bigClose">Cerrar</button></div></div></div>
  </section>
 
  <details class="card">

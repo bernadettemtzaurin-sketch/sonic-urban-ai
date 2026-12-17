@@ -3,7 +3,7 @@
 // registra a quien no trae equipo y avisa al supervisor. Todo corre en el teléfono (ONNX Runtime Web).
 import { Camera } from '../camera.js';
 import { Yolo } from '../yolo.js';
-import { RFDetrPPE } from '../planta/rfdetr.js';
+import { RFDetrPPE, RFDetrGeneral } from '../planta/rfdetr.js';
 import { YoloPPE, matchWorkers } from './yoloppe.js';
 
 const ORT = window.ort;
@@ -17,6 +17,7 @@ const CFG = {
 };
 const DESC = {
   rfdetr: 'RF-DETR Small entrenado para seguridad: encuentra persona, cabeza y chaleco; un segundo modelo mira solo la cabeza y decide si hay casco. Licencia Apache 2.0: se puede vender sin pagar licencia.',
+  general: 'Modo general: reconoce 80 tipos de objetos (personas, vehículos, animales, herramientas, equipo de cómputo…) y los cuenta. No revisa casco ni chaleco ni registra incidencias.',
   yolo: 'YOLO26n encuentra a las personas y un YOLOv8m de seguridad (14 clases) busca casco, chaleco y su ausencia. Licencia AGPL-3.0: para venderlo cerrado se necesita licencia Enterprise de Ultralytics.'
 };
 
@@ -30,6 +31,7 @@ const save = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); }
 
 // ── modelos ─────────────────────────────────────────────────
 const models = {
+  general: { engine: new RFDetrGeneral(ORT, '../planta/modelos/rfdetr-nano.onnx', 0.45), ready: null },
   rfdetr: { engine: new RFDetrPPE(ORT, '../planta/modelos/epp-rfdetr-small.onnx', '../planta/modelos/casco-clasificador.onnx'), ready: null },
   yolo: {
     persons: new Yolo({ modelUrl: 'https://huggingface.co/besit/yolo-onnx/resolve/main/yolo26n.onnx', inputSize: 640, confidenceThreshold: 0.35, ortWasmPath: ORT.env.wasm.wasmPaths }, ORT),
@@ -37,6 +39,7 @@ const models = {
   }
 };
 let model = load('model', 'rfdetr');
+function epName(m) { const e = m === 'yolo' ? models.yolo.engine.s : m === 'general' ? models.general.engine.s : models.rfdetr.engine.det; return e?._ep === 'webgpu' ? ' · acelerado' : ''; }
 function ensure(m) {
   const M = models[m];
   if (!M.ready) {
@@ -45,13 +48,19 @@ function ensure(m) {
   }
   return M.ready;
 }
+let heads = [], objects = [];
 async function runModel(src, w, h) {
-  if (model === 'rfdetr') return (await models.rfdetr.engine.detect(src, w, h)).workers;
+  if (model === 'general') { objects = await models.general.engine.detect(src, w, h); heads = objects.filter(o => o.label === 'person').map(o => headOf(o.box)); return []; }
+  objects = [];
+  if (model === 'rfdetr') { const r = await models.rfdetr.engine.detect(src, w, h); heads = r.parts.filter(p => p.label !== 'chaleco').map(p => p.box); return r.workers; }
   const M = models.yolo;
   const [gen, ppe] = [await M.persons.detect(src, w, h), await M.engine.detect(src, w, h)];
   const persons = (gen.detections || gen).filter(d => d.label === 'person' && d.conf >= 0.4);
+  heads = ppe.filter(d => /casco/i.test(d.label)).map(d => d.box);
   return matchWorkers(persons, ppe);
 }
+// cabeza aproximada: la parte de arriba de la persona
+const headOf = ([x1, y1, x2, y2]) => { const w = x2 - x1, s = Math.min(w * 0.75, (y2 - y1) * 0.24); const cx = (x1 + x2) / 2; return [cx - s / 2, y1, cx + s / 2, y1 + s]; };
 
 // ── estado ──────────────────────────────────────────────────
 let running = false, usingStill = false, busy = false, interval = 600, timer = null;
@@ -66,7 +75,7 @@ function setModel(m) {
   $('mdesc').textContent = DESC[m];
   $('mstat').textContent = 'cargando…';
   tracks = []; people = []; draw(); counts();
-  ensure(m).then(() => { $('mstat').textContent = m === 'rfdetr' ? 'RF-DETR listo' : 'YOLO listo'; if (usingStill) analyze(); })
+  ensure(m).then(() => { const ep = epName(m); $('mstat').textContent = ({ rfdetr: 'RF-DETR', yolo: 'YOLO', general: 'General' })[m] + ' listo' + ep; document.body.classList.toggle('gen', m === 'general'); if (usingStill) analyze(); })
     .catch(e => { $('mstat').textContent = 'error al cargar'; say('No se pudo cargar el modelo: ' + e.message); });
 }
 document.querySelectorAll('[data-model]').forEach(b => b.onclick = () => setModel(b.dataset.model));
@@ -119,8 +128,8 @@ async function analyze() {
     const workers = await runModel(frame, w, h);
     const ms = performance.now() - t0; $('inf').textContent = Math.round(ms);
     interval = Math.min(CFG.maxMs, Math.max(CFG.minMs, ms * 0.5));
-    people = track(workers);
-    counts(); draw(); check(w, h);
+    people = model === 'general' ? [] : track(workers);
+    counts(); draw(); if (model !== 'general') check(w, h); else listObjects();
   } catch (e) { say('Error de análisis: ' + e.message); console.error(e); }
   finally { busy = false; }
 }
@@ -167,6 +176,11 @@ function draw() {
   g.clearRect(0, 0, w, h);
   const lw = Math.max(2, w / 320), fs = Math.max(13, w / 45);
   g.font = `600 ${fs}px Inter,sans-serif`;
+  for (const o of objects) {
+    const [x1, y1, x2, y2] = o.box; g.lineWidth = lw; g.strokeStyle = '#4BA3FF'; g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const label = `${es(o.label)} ${Math.round(o.conf * 100)}%`, tw = g.measureText(label).width + 10, ty = Math.max(0, y1 - fs - 8);
+    g.fillStyle = '#4BA3FF'; g.fillRect(x1, ty, tw, fs + 8); g.fillStyle = '#fff'; g.fillText(label, x1 + 5, ty + fs + 1);
+  }
   for (const p of people) {
     const { s, missing } = status(p), [x1, y1, x2, y2] = p.box;
     const c = s === 'ok' ? '#3BC48A' : s === 'bad' ? '#F0564A' : '#9AA7A6';
@@ -176,6 +190,15 @@ function draw() {
     g.fillStyle = c; g.fillRect(x1, ty, tw, fs + 8);
     g.fillStyle = s === 'pend' ? '#111' : '#fff'; g.fillText(label, x1 + 5, ty + fs + 1);
   }
+}
+
+const ES = { person: 'persona', bicycle: 'bicicleta', car: 'carro', motorcycle: 'moto', airplane: 'avión', bus: 'autobús', train: 'tren', truck: 'camión', boat: 'lancha', 'traffic light': 'semáforo', 'fire hydrant': 'hidrante', 'stop sign': 'alto', bench: 'banca', bird: 'pájaro', cat: 'gato', dog: 'perro', horse: 'caballo', sheep: 'borrego', cow: 'vaca', elephant: 'elefante', bear: 'oso', zebra: 'cebra', giraffe: 'jirafa', backpack: 'mochila', umbrella: 'paraguas', handbag: 'bolsa', tie: 'corbata', suitcase: 'maleta', bottle: 'botella', cup: 'taza', fork: 'tenedor', knife: 'cuchillo', spoon: 'cuchara', bowl: 'tazón', chair: 'silla', couch: 'sillón', 'potted plant': 'planta', bed: 'cama', 'dining table': 'mesa', toilet: 'baño', tv: 'pantalla', laptop: 'laptop', mouse: 'mouse', remote: 'control', keyboard: 'teclado', 'cell phone': 'celular', microwave: 'microondas', oven: 'horno', sink: 'lavabo', refrigerator: 'refrigerador', book: 'libro', clock: 'reloj', vase: 'florero', scissors: 'tijeras', 'teddy bear': 'peluche', 'sports ball': 'pelota', kite: 'papalote', skateboard: 'patineta', 'wine glass': 'copa', banana: 'plátano', apple: 'manzana', orange: 'naranja', pizza: 'pizza', cake: 'pastel', donut: 'dona', sandwich: 'sándwich', carrot: 'zanahoria', broccoli: 'brócoli', 'hot dog': 'hot dog', frisbee: 'frisbee', skis: 'esquís', snowboard: 'snowboard', surfboard: 'tabla', 'tennis racket': 'raqueta', 'baseball bat': 'bate', 'baseball glove': 'guante', toaster: 'tostador', 'hair drier': 'secadora', toothbrush: 'cepillo', 'parking meter': 'parquímetro' };
+const es = l => ES[l] || l;
+function listObjects() {
+  const c = {}; objects.forEach(o => (c[es(o.label)] = (c[es(o.label)] || 0) + 1));
+  const e = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  $('objs').innerHTML = e.length ? e.map(([k, n]) => `<span>${n} × ${k}</span>`).join('') : '<span>Nada reconocido</span>';
+  $('kP').textContent = objects.filter(o => o.label === 'person').length;
 }
 
 // ── incidencias y avisos ────────────────────────────────────
@@ -191,14 +214,32 @@ function check(w, h) {
     }
   }
 }
-function snapshot(box, w, h) {
-  const [x1, y1, x2, y2] = box, pw = x2 - x1, ph = y2 - y1;
-  const sx = Math.max(0, x1 - pw * 0.15), sy = Math.max(0, y1 - ph * 0.1), sw = Math.min(w - sx, pw * 1.3), sh = Math.min(h - sy, ph * 1.2);
-  const k = 240 / Math.max(sw, sh), c = document.createElement('canvas');
-  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
-  c.getContext('2d').drawImage(frame, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.7);
+// Foto de evidencia: la escena completa, con todas las caras difuminadas y la persona marcada en rojo.
+function snapshot(box, w, h, label) {
+  const k = Math.min(1, 640 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const x = c.getContext('2d'); x.drawImage(frame, 0, 0, c.width, c.height);
+  const all = heads.concat(people.map(p => headOf(p.box)));
+  const t = document.createElement('canvas'), tx = t.getContext('2d');
+  for (const [a, b, cc, d] of all) {
+    const pad = (cc - a) * 0.25, X = Math.max(0, (a - pad) * k), Y = Math.max(0, (b - pad) * k), W = Math.min(c.width - X, (cc - a + 2 * pad) * k), H = Math.min(c.height - Y, (d - b + 2 * pad) * k);
+    if (W < 2 || H < 2) continue;
+    t.width = Math.max(2, Math.round(W / 9)); t.height = Math.max(2, Math.round(H / 9));
+    tx.imageSmoothingEnabled = true; tx.drawImage(c, X, Y, W, H, 0, 0, t.width, t.height);
+    x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, t.width, t.height, X, Y, W, H); x.imageSmoothingEnabled = true;
+  }
+  const [x1, y1, x2, y2] = box.map(v => v * k), lw = Math.max(3, c.width / 200);
+  x.lineWidth = lw; x.strokeStyle = '#F0564A'; x.strokeRect(x1, y1, x2 - x1, y2 - y1);
+  const fs = Math.max(14, c.width / 40); x.font = `700 ${fs}px sans-serif`;
+  const tw = x.measureText(label).width + 12, ty = Math.max(0, y1 - fs - 10);
+  x.fillStyle = '#F0564A'; x.fillRect(x1, ty, tw, fs + 10); x.fillStyle = '#fff'; x.fillText(label, x1 + 6, ty + fs + 2);
+  const stamp = `${fmt(Date.now())}${cfg.area ? ' · ' + cfg.area : ''} · caras difuminadas`;
+  x.font = `600 ${Math.max(12, c.width / 55)}px sans-serif`; const sw2 = x.measureText(stamp).width + 12;
+  x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, c.height - Math.max(12, c.width / 55) - 12, sw2, Math.max(12, c.width / 55) + 12);
+  x.fillStyle = '#fff'; x.fillText(stamp, 6, c.height - 8);
+  return c.toDataURL('image/jpeg', 0.72);
 }
+const saveLog = () => { for (let n = log.length; n >= 0; n -= 5) { try { localStorage.setItem(LS('log'), JSON.stringify(log.slice(0, n))); return; } catch {} } };
 const fmt = d => new Date(d).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' });
 function waText(ev) {
   return `⚠️ Digi-C · ${ev.area || 'Área sin nombre'}\nPersona #${ev.person} sin ${ev.missing.join(' y ')}\n${fmt(ev.at)}${cfg.supName ? `\nPara: ${cfg.supName}` : ''}`;
@@ -208,8 +249,8 @@ const waLink = ev => {
   return (n ? `https://wa.me/${n}` : 'https://wa.me/') + '?text=' + encodeURIComponent(waText(ev));
 };
 function incident(p, missing, w, h) {
-  const ev = { id: Date.now().toString(36) + p.id, at: Date.now(), person: p.id, missing, area: cfg.area, model, img: snapshot(p.box, w, h), done: false, sent: null };
-  log.unshift(ev); log = log.slice(0, 200); save('log', log);
+  const ev = { id: Date.now().toString(36) + p.id, at: Date.now(), person: p.id, missing, area: cfg.area, model, img: snapshot(p.box, w, h, `#${p.id} SIN ${missing.join(' Y ').toUpperCase()}`), done: false, sent: null };
+  log.unshift(ev); log = log.slice(0, 40); saveLog();
   renderLog(); counts();
   // aviso en pantalla
   $('aTitle').textContent = `Persona #${p.id} sin ${missing.join(' y ')}`;
@@ -258,11 +299,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function renderLog() {
   $('logN').textContent = log.length ? `· ${log.length} (${log.filter(e => !e.done).length} sin atender)` : '';
   $('log').innerHTML = log.length ? log.map((e, i) => `<div class="ev ${e.done ? 'done' : ''}">
-    <img src="${e.img}" alt="Persona #${e.person}">
+    <img src="${e.img}" alt="Persona #${e.person}" data-big="${i}">
     <div><b>Persona #${e.person} sin ${esc(e.missing.join(' y '))}</b><span>${fmt(e.at)} · ${esc(e.area || 'Área sin nombre')} · ${e.model === 'yolo' ? 'YOLO' : 'RF-DETR'}${e.sent ? ' · servidor: ' + esc(e.sent) : ''}</span></div>
     <div class="row" style="flex-direction:column"><a class="btn sm" href="${waLink(e)}" target="_blank" rel="noopener">WhatsApp</a><button data-done="${i}" class="sm">${e.done ? 'Reabrir' : 'Atendida'}</button></div>
   </div>`).join('') : '<p class="help">Sin incidencias todavía.</p>';
-  $('log').querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const e = log[+b.dataset.done]; e.done = !e.done; save('log', log); renderLog(); });
+  $('log').querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const e = log[+b.dataset.done]; e.done = !e.done; saveLog(); renderLog(); });
+  $('log').querySelectorAll('[data-big]').forEach(im => im.onclick = () => { const e = log[+im.dataset.big]; $('bigImg').src = e.img; $('bigDl').href = e.img; $('bigDl').download = `incidencia-${e.id}.jpg`; $('big').hidden = false; });
 }
 $('csv').onclick = () => {
   const rows = [['fecha', 'area', 'persona', 'falta', 'modelo', 'atendida', 'servidor']].concat(log.map(e => [new Date(e.at).toISOString(), e.area, e.person, e.missing.join(' y '), e.model, e.done ? 'sí' : 'no', e.sent || '']));
@@ -270,6 +312,11 @@ $('csv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
   a.download = `vigia-epp-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
 };
-$('clear').onclick = () => { if (confirm('¿Borrar todas las incidencias de este teléfono?')) { log = []; save('log', log); renderLog(); counts(); } };
+$('clear').onclick = () => {
+  if (!confirm('¿Borrar la bitácora y poner los contadores en cero?')) return;
+  log = []; saveLog(); tracks = []; people = []; seen = new Set(); nextId = 1; objects = [];
+  renderLog(); counts(); draw(); $('alert').hidden = true;
+};
+$('bigClose').onclick = () => { $('big').hidden = true; };
 
 renderLog(); setModel(model);

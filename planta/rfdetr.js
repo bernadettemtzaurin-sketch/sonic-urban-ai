@@ -20,15 +20,31 @@ function toTensor(ort, src, S, norm) {
   return new ort.Tensor('float32', f, [1, 3, S, S]);
 }
 
+// Sesión rápida: usa la tarjeta gráfica del teléfono (WebGPU) si existe; si falla, el procesador (WASM).
+export async function mkSession(ort, url) {
+  if (typeof navigator !== 'undefined' && navigator.gpu) {
+    try { const s = await ort.InferenceSession.create(url, { executionProviders: ['webgpu'] }); s._ep = 'webgpu'; return s; } catch (e) { /* sin WebGPU */ }
+  }
+  const s = await ort.InferenceSession.create(url, { executionProviders: ['wasm'] }); s._ep = 'wasm'; return s;
+}
+async function runSafe(owner, key, url, feeds) {
+  try { return await owner[key].run(feeds); }
+  catch (e) {
+    if (owner[key]._ep !== 'webgpu') throw e;
+    owner[key] = await owner.ort.InferenceSession.create(url, { executionProviders: ['wasm'] }); owner[key]._ep = 'wasm';
+    return owner[key].run(feeds);
+  }
+}
+
 export class RFDetrGeneral {
   constructor(ort, url, conf = 0.5) { this.ort = ort; this.url = url; this.conf = conf; this.status = 'pendiente'; }
   async load() {
     this.status = 'cargando…';
-    try { this.s = await this.ort.InferenceSession.create(this.url, { executionProviders: ['wasm'] }); this.status = 'listo'; }
+    try { this.s = await mkSession(this.ort, this.url); this.status = 'listo'; }
     catch (e) { this.status = 'error'; this.error = e.message; throw e; }
   }
   async detect(src, w, h) {
-    const r = await this.s.run({ pixel_values: toTensor(this.ort, src, 384, true) });
+    const r = await runSafe(this, 's', this.url, { pixel_values: toTensor(this.ort, src, 384, true) });
     const L = r.logits.data, B = r.pred_boxes.data, C = r.logits.dims[2], out = [];
     for (let q = 0; q < 300; q++) {
       let best = -1e9, cls = 0;
@@ -57,8 +73,7 @@ export class RFDetrPPE {
   async load() {
     this.status = 'cargando…';
     try {
-      const o = { executionProviders: ['wasm'] };
-      [this.det, this.cls] = await Promise.all([this.ort.InferenceSession.create(this.detUrl, o), this.ort.InferenceSession.create(this.clsUrl, o)]);
+      [this.det, this.cls] = await Promise.all([mkSession(this.ort, this.detUrl), mkSession(this.ort, this.clsUrl)]);
       this.status = 'listo';
     } catch (e) { this.status = 'error'; this.error = e.message; throw e; }
   }
@@ -70,12 +85,12 @@ export class RFDetrPPE {
     g.imageSmoothingQuality = 'high';
     const k = 224 / side;
     g.drawImage(src, 0, 0, w, h, -sx * k, -sy * k, w * k, h * k);
-    const r = await this.cls.run({ image: toTensor(this.ort, c, 224, false) });
+    const r = await runSafe(this, 'cls', this.clsUrl, { image: toTensor(this.ort, c, 224, false) });
     return r.p_helmet.data[0];
   }
   // Devuelve { workers: [{box:[x1,y1,x2,y2], conf, helmet, vest}], parts: [{label, box:[x1,y1,x2,y2], conf, p_helmet?}] }
   async detect(src, w, h) {
-    const r = await this.det.run({ image: toTensor(this.ort, src, 512, false) });
+    const r = await runSafe(this, 'det', this.detUrl, { image: toTensor(this.ort, src, 512, false) });
     const D = r.dets6.data, C = ['person', 'head', 'vest'];
     let dets = [];
     for (let q = 0; q < 300; q++) {

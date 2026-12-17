@@ -1,5 +1,5 @@
 // Vigía EPP — service worker: guarda la app y los modelos para abrir rápido y sin volver a descargar.
-const VERSION = 'vigia-v1';
+const VERSION = 'vigia-v2';
 const SHELL = ['./', './index.html', './epp.js', './epp.css', './yoloppe.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   '../camera.js', '../yolo.js', '../planta/rfdetr.js'];
 self.addEventListener('install', e => {

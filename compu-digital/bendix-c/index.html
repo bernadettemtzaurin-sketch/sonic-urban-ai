@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Bendix-C · Seguridad en planta</title>
+<style>
+:root{--bg:#F5F6F8;--card:#fff;--line:#DDE1E7;--txt:#14213D;--mut:#5E6B80;--acc:#1D4ED8;--ok:#1E8E57;--warn:#B45309;--bad:#C1121F;--chip:#EEF1F5;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hd{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{display:flex;flex-direction:column}
+.brand b{font-size:19px;letter-spacing:-.01em}
+.brand small{color:var(--mut);font-size:13px}
+.lock{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--txt);white-space:nowrap}
+.pill.g{background:#E6F4EC;color:var(--ok)}.pill.r{background:#FDECEC;color:var(--bad)}.pill.y{background:#FEF3E2;color:var(--warn)}.pill.b{background:#E8EEFC;color:var(--acc)}
+nav.roles{max-width:1240px;margin:0 auto;padding:0 18px;display:flex;gap:4px;overflow-x:auto}
+nav.roles button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.roles button[aria-selected=true]{color:var(--txt);border-bottom-color:var(--acc)}
+nav.roles button .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:6px}
+main{max-width:1240px;margin:0 auto;padding:18px}
+h1{font-size:clamp(24px,3vw,30px);margin:0 0 4px;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media(max-width:520px){.g3,.g4{grid-template-columns:1fr 1fr}}
+.kpi small{color:var(--mut);font-size:13px;font-weight:600;display:block}
+.kpi b{font-size:28px;letter-spacing:-.02em;display:block;margin-top:2px}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--txt)}
+.btn.p{background:var(--txt);border-color:var(--txt);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:14px}
+select,input[type=number],input[type=text]{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+h2{font-size:18px;margin:22px 0 10px;letter-spacing:-.01em}
+h2:first-child{margin-top:0}
+/* alertas */
+.alerts{display:grid;gap:12px}
+.alert{display:grid;grid-template-columns:200px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:12px;animation:in .35s ease}
+.alert.esc{border-left-color:var(--warn)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.alert img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--chip)}
+.alert h3{margin:0;font-size:19px}
+.alert .meta{color:var(--mut);font-size:14px;margin:2px 0 8px}
+.timer{font-weight:700;font-variant-numeric:tabular-nums}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.reasons button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.reasons button[aria-pressed=true]{background:var(--txt);color:#fff;border-color:var(--txt)}
+@media(max-width:600px){.alert{grid-template-columns:1fr}}
+.empty{padding:28px;text-align:center;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:14px}
+/* tablas */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.heat{display:inline-block;min-width:58px;text-align:center;padding:4px 8px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;cursor:zoom-in}
+/* barras */
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bars i{display:block;width:100%;max-width:56px;background:var(--acc);border-radius:8px 8px 0 0}
+.bars span{font-size:12.5px;color:var(--mut)}.bars b{font-size:13px}
+/* reglas */
+.rule{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.rule:last-child{border-bottom:0}
+.rule b{font-size:15.5px}.rule small{grid-column:1;color:var(--mut);font-size:13.5px}
+.rule .v{grid-column:2;grid-row:1/span 2}
+.law{font-size:12.5px;color:var(--acc);font-weight:600}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;background:var(--txt);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;z-index:50;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.view{position:fixed;inset:0;background:rgba(10,15,30,.82);display:grid;place-items:center;z-index:60;padding:20px}
+.view img{max-width:100%;max-height:80vh;border-radius:12px}
+.view p{color:#fff;text-align:center;margin:10px 0 0}
+.note{font-size:13.5px;color:var(--mut)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+@media print{header,.noprint{display:none!important}main{padding:0}.tw{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><b>Bendix-C · Seguridad en planta</b><small>Planta Acuña · Prototipo con datos de ejemplo</small></div>
+    <div class="lock">
+      <span class="pill g">● Corre dentro de la planta</span>
+      <span class="pill">Sin internet · caras difuminadas</span>
+    </div>
+  </div>
+  <nav class="roles" role="tablist" id="roles"></nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="view" id="view" hidden><div><img id="viewImg" alt=""><p id="viewTxt"></p></div></div>
+
+<script>
+// ── datos de ejemplo ──────────────────────────────────────────
+const ZONES = ['Andén 1', 'Andén 2', 'Andén 3', 'Andén 4', 'Línea 3', 'Línea 5', 'Almacén', 'Patio de maniobras'];
+const TYPES = [
+  { id: 'chaleco', t: 'Persona sin chaleco', w: 5 },
+  { id: 'casco', t: 'Persona sin casco', w: 3 },
+  { id: 'zona', t: 'Entró a zona acordonada', w: 2 },
+  { id: 'pasillo', t: 'Peatón en pasillo de montacargas', w: 2 }
+];
+const IMGS = ['img/e1.jpg', 'img/e2.jpg', 'img/e3.jpg', 'img/e4.jpg', 'img/e6.jpg', 'img/e7.jpg'];
+const ROLES = [
+  { id: 'sup', t: 'Supervisor' }, { id: 'ger', t: 'Gerente de planta' }, { id: 'ehs', t: 'Seguridad e Higiene' },
+  { id: 'corp', t: 'Corporativo' }, { id: 'reglas', t: 'Reglas de la planta' }
+];
+const ACTIONS = ['Se puso el equipo', 'Se le entregó equipo', 'Salió de la zona', 'Se detuvo la maniobra'];
+const DEF_RULES = {
+  detect: { chaleco: true, casco: true, zona: true, pasillo: true },
+  escalateMin: 5, retentionDays: 30,
+  channels: { pantalla: true, torreta: true, correo: true, whatsapp: false },
+  faces: true, faceId: false, leavesPlant: false, corpAggregated: true
+};
+const LS = 'bendixc-v1';
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+const wpick = () => { const t = TYPES.reduce((s, x) => s + x.w, 0); let r = Math.random() * t; for (const x of TYPES) { if ((r -= x.w) < 0) return x; } return TYPES[0]; };
+const turno = (d) => { const h = d.getHours(); return h >= 6 && h < 14 ? 1 : h >= 14 && h < 22 ? 2 : 3; };
+let seq = 1000;
+function mk(at, open) {
+  const ty = wpick(), z = rnd(ZONES);
+  const it = { id: ++seq, at, zone: z, type: ty.id, img: rnd(IMGS), state: open ? 'abierta' : 'corregida', cam: 'CAM-' + (ZONES.indexOf(z) + 1).toString().padStart(2, '0') };
+  if (!open) {
+    const r = Math.random();
+    const mins = r < 0.7 ? 1 + Math.random() * 4 : r < 0.92 ? 5 + Math.random() * 6 : 12 + Math.random() * 20;
+    it.closedAt = at + mins * 60000;
+    it.state = Math.random() < 0.06 ? 'falsa' : 'corregida';
+    it.by = mins > 5 ? 'Gerente' : 'Supervisor ' + z;
+    it.esc = mins > 5;
+    it.action = it.state === 'falsa' ? 'Falsa alarma' : rnd(ACTIONS);
+  }
+  return it;
+}
+function seed() {
+  const now = Date.now(), list = [];
+  for (let d = 0; d < 7; d++) { const n = 14 + Math.floor(Math.random() * 10); for (let i = 0; i < n; i++) list.push(mk(now - d * 86400000 - Math.random() * 86400000, false)); }
+  // abiertas ahora mismo
+  const z = 'Andén 4';
+  list.push({ ...mk(now - 3.6 * 60000, true), zone: z, type: 'chaleco', img: 'img/e2.jpg', cam: 'CAM-04' });
+  list.push({ ...mk(now - 1.2 * 60000, true), zone: z, type: 'zona', img: 'img/e7.jpg', cam: 'CAM-04' });
+  list.push({ ...mk(now - 7 * 60000, true), zone: 'Línea 3', type: 'casco', img: 'img/e3.jpg', cam: 'CAM-05', esc: true });
+  return { list: list.sort((a, b) => b.at - a.at), rules: structuredClone(DEF_RULES), role: 'sup', zone: z, actions: [
+    { zone: 'Andén 4', issue: 'Faltas de chaleco repetidas al bajar de los camiones', action: 'Dispensador de chalecos en la entrada del andén', state: 'En curso', due: 'Esta semana' },
+    { zone: 'Patio de maniobras', issue: 'Peatones cruzando por el pasillo de montacargas', action: 'Pintar paso peatonal y colocar barrera', state: 'Pendiente', due: '2 semanas' },
+    { zone: 'Línea 3', issue: 'Casco sin usar en cambio de turno', action: 'Plática de 5 minutos al inicio del 2º turno', state: 'Cerrada', due: 'Hecho' }
+  ] };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(LS)) || seed(); } catch { S = seed(); }
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch {} };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tName = (id) => TYPES.find((t) => t.id === id)?.t || id;
+const fmtT = (ms) => new Date(ms).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+const fmtD = (ms) => new Date(ms).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+const ago = (ms) => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? 'hace segundos' : m === 1 ? 'hace 1 min' : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 2800); }
+const open = () => S.list.filter((x) => x.state === 'abierta');
+const pct = (n, d) => d ? Math.round(n / d * 100) : 100;
+
+// cumplimiento estimado: personas vistas vs. personas con falta (datos de ejemplo)
+function compliance(items, peoplePerHour = 38) {
+  if (!items.length) return 100;
+  const span = Math.max(1, (Math.max(...items.map((x) => x.at)) - Math.min(...items.map((x) => x.at))) / 3600000);
+  return Math.max(80, Math.min(99.6, 100 - items.filter((x) => x.state !== 'falsa').length / (span * peoplePerHour) * 100)).toFixed(1);
+}
+
+// ── escalamiento automático ───────────────────────────────────
+function tick() {
+  const lim = S.rules.escalateMin * 60000; let changed = false;
+  for (const x of open()) if (!x.esc && Date.now() - x.at > lim) { x.esc = true; changed = true; toast(`${tName(x.type)} en ${x.zone}: sin atender, se avisó al gerente`); }
+  if (changed) { save(); render(); }
+  document.querySelectorAll('[data-timer]').forEach((el) => {
+    const x = S.list.find((y) => y.id === +el.dataset.timer); if (!x) return;
+    const left = x.at + lim - Date.now();
+    el.textContent = x.esc ? 'Ya se avisó al gerente' : `Se avisa al gerente en ${mmss(left)}`;
+  });
+  navBadges();
+}
+function simulate(zone) {
+  const x = mk(Date.now(), true); if (zone) { x.zone = zone; x.cam = 'CAM-' + String(ZONES.indexOf(zone) + 1).padStart(2, '0'); }
+  if (!S.rules.detect[x.type]) return;
+  S.list.unshift(x); save(); render();
+  toast(`Nueva alerta: ${tName(x.type)} · ${x.zone}`);
+}
+function close(id, how, by) {
+  const x = S.list.find((y) => y.id === id); if (!x) return;
+  x.state = how === 'Falsa alarma' ? 'falsa' : 'corregida'; x.action = how; x.closedAt = Date.now(); x.by = by; save(); render();
+  toast('Registrado en el expediente');
+}
+
+// ── vistas ────────────────────────────────────────────────────
+function navBadges() {
+  const o = open();
+  const n = { sup: o.filter((x) => x.zone === S.zone).length, ger: o.filter((x) => x.esc).length };
+  $('#roles').innerHTML = ROLES.map((r) => `<button role="tab" data-role="${r.id}" aria-selected="${S.role === r.id}">${r.t}${n[r.id] ? `<span class="n">${n[r.id]}</span>` : ''}</button>`).join('');
+}
+function alertCard(x, who) {
+  return `<article class="alert${x.esc ? ' esc' : ''}">
+    <img src="${x.img}" alt="Evidencia con caras difuminadas" data-zoom="${x.img}" data-cap="${esc(tName(x.type))} · ${esc(x.zone)} · ${fmtT(x.at)}">
+    <div>
+      <div class="row"><h3>${esc(tName(x.type))}</h3>${x.esc ? '<span class="pill y">Escalada</span>' : '<span class="pill r">Abierta</span>'}</div>
+      <div class="meta">${esc(x.zone)} · ${x.cam} · ${fmtT(x.at)} (${ago(x.at)}) · <span class="timer" data-timer="${x.id}"></span></div>
+      <div class="reasons" data-for="${x.id}">${ACTIONS.map((a) => `<button type="button" data-reason="${esc(a)}" aria-pressed="false">${esc(a)}</button>`).join('')}</div>
+      <div class="row">
+        <button class="btn ok" data-close="${x.id}" data-by="${esc(who)}">Ya se corrigió</button>
+        <button class="btn" data-false="${x.id}" data-by="${esc(who)}">Falsa alarma</button>
+        ${!x.esc && who.startsWith('Supervisor') ? `<button class="btn bad" data-esc="${x.id}">Pedir apoyo al gerente</button>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+const V = {};
+V.sup = () => {
+  const mine = open().filter((x) => x.zone === S.zone);
+  const today = S.list.filter((x) => x.zone === S.zone && Date.now() - x.at < 86400000);
+  return `<div class="row"><div><h1>Mi zona</h1><p class="lead">Las alertas te llegan en la pantalla de tu zona y en la torreta. Corrige en el momento; si no se atiende en ${S.rules.escalateMin} min, se avisa al gerente.</p></div></div>
+  <div class="row noprint" style="margin-bottom:14px"><label>Zona <select id="zoneSel">${ZONES.map((z) => `<option ${z === S.zone ? 'selected' : ''}>${z}</option>`).join('')}</select></label><span class="sp"></span><button class="btn" data-sim="${esc(S.zone)}">Simular una alerta en mi zona</button></div>
+  <div class="alerts">${mine.length ? mine.map((x) => alertCard(x, 'Supervisor ' + S.zone)).join('') : '<div class="empty">Sin alertas abiertas en tu zona. 👍</div>'}</div>
+  <h2>Hoy en ${esc(S.zone)}</h2>
+  <div class="grid g3">
+    <div class="card kpi"><small>Alertas</small><b>${today.length}</b><span>últimas 24 horas</span></div>
+    <div class="card kpi ok"><small>Corregidas en menos de ${S.rules.escalateMin} min</small><b>${pct(today.filter((x) => x.closedAt && !x.esc).length, today.filter((x) => x.closedAt).length)}%</b><span>sin necesidad del gerente</span></div>
+    <div class="card kpi"><small>Lo más común</small><b style="font-size:20px">${esc(tName(mode(today.map((x) => x.type)) || 'chaleco'))}</b><span>en tu zona</span></div>
+  </div>`;
+};
+function mode(a) { const c = {}; a.forEach((x) => (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0]; }
+V.ger = () => {
+  const o = open(), escl = o.filter((x) => x.esc);
+  const t = turno(new Date());
+  const shift = S.list.filter((x) => Date.now() - x.at < 8 * 3600000);
+  const resp = shift.filter((x) => x.closedAt).map((x) => (x.closedAt - x.at) / 60000);
+  const avg = resp.length ? (resp.reduce((s, v) => s + v, 0) / resp.length).toFixed(1) : '—';
+  const week = S.list.filter((x) => Date.now() - x.at < 7 * 86400000);
+  const cell = (z, tt) => { const it = week.filter((x) => x.zone === z && turno(new Date(x.at)) === tt); const c = +compliance(it, 6); const col = c >= 97 ? '#E6F4EC' : c >= 93 ? '#FEF3E2' : '#FDECEC'; const fc = c >= 97 ? 'var(--ok)' : c >= 93 ? 'var(--warn)' : 'var(--bad)'; return `<td><span class="heat" style="background:${col};color:${fc}">${c}%</span> <span class="note">${it.length}</span></td>`; };
+  return `<h1>Planta · turno ${t}</h1><p class="lead">Lo que necesita tu atención ahora y cómo va cada zona por turno. Aquí solo llegan las alertas que nadie atendió a tiempo.</p>
+  <div class="grid g4">
+    <div class="card kpi ${escl.length ? 'bad' : 'ok'}"><small>Escaladas sin atender</small><b>${escl.length}</b><span>te tocan a ti</span></div>
+    <div class="card kpi"><small>Abiertas en planta</small><b>${o.length}</b><span>con su supervisor</span></div>
+    <div class="card kpi"><small>Tiempo medio de respuesta</small><b>${avg} min</b><span>últimas 8 horas</span></div>
+    <div class="card kpi"><small>Cumplimiento del turno</small><b>${compliance(shift)}%</b><span>personas con su equipo</span></div>
+  </div>
+  <h2>Escaladas a ti</h2>
+  <div class="alerts">${escl.length ? escl.map((x) => alertCard(x, 'Gerente')).join('') : '<div class="empty">Nada escalado. Los supervisores están atendiendo a tiempo.</div>'}</div>
+  <h2>Cumplimiento por zona y turno · últimos 7 días</h2>
+  <div class="tw"><table><thead><tr><th>Zona</th><th>1º turno</th><th>2º turno</th><th>3º turno</th></tr></thead><tbody>
+  ${ZONES.map((z) => `<tr><td><b>${z}</b></td>${cell(z, 1)}${cell(z, 2)}${cell(z, 3)}</tr>`).join('')}
+  </tbody></table></div>
+  <p class="note">Verde ≥ 97 % · ámbar 93–97 % · rojo &lt; 93 %. El número pequeño es cuántas alertas hubo.</p>`;
+};
+V.ehs = () => {
+  const days = +(S.ehsDays || 7);
+  const L = S.list.filter((x) => Date.now() - x.at < days * 86400000);
+  const closed = L.filter((x) => x.closedAt);
+  const byType = TYPES.map((t) => [t.t, L.filter((x) => x.type === t.id && x.state !== 'falsa').length]);
+  const max = Math.max(1, ...byType.map((x) => x[1]));
+  const keep = S.rules.retentionDays;
+  return `<h1>Expediente de seguridad</h1><p class="lead">Cada alerta con su evidencia, quién la atendió y qué se hizo. Listo para una inspección de la STPS o una auditoría del corporativo.</p>
+  <div class="row noprint" style="margin-bottom:12px"><label>Periodo <select id="ehsDays">${[1, 7, 30].map((d) => `<option value="${d}" ${d === days ? 'selected' : ''}>${d === 1 ? 'Hoy' : `Últimos ${d} días`}</option>`).join('')}</select></label><span class="sp"></span>
+    <button class="btn" id="csv">Descargar Excel (CSV)</button><button class="btn p" onclick="print()">Imprimir para inspección</button></div>
+  <div class="grid g4">
+    <div class="card kpi"><small>Alertas</small><b>${L.length}</b><span>${L.filter((x) => x.state === 'falsa').length} falsas alarmas</span></div>
+    <div class="card kpi ok"><small>Cerradas</small><b>${pct(closed.length, L.length)}%</b><span>con acción registrada</span></div>
+    <div class="card kpi"><small>Escaladas</small><b>${L.filter((x) => x.esc).length}</b><span>no se atendieron a tiempo</span></div>
+    <div class="card kpi"><small>Cumplimiento</small><b>${compliance(L)}%</b><span>NOM-017 · uso de equipo</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>Por tipo de falta</h2>${byType.map(([t, n]) => `<div style="margin:8px 0"><div class="row"><span>${t}</span><span class="sp"></span><b>${n}</b></div><div style="height:8px;background:var(--chip);border-radius:6px"><div style="height:8px;width:${n / max * 100}%;background:var(--acc);border-radius:6px"></div></div></div>`).join('')}</div>
+    <div class="card"><h2>Acciones correctivas</h2>${S.actions.map((a) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row"><b>${esc(a.zone)}</b><span class="sp"></span><span class="pill ${a.state === 'Cerrada' ? 'g' : a.state === 'En curso' ? 'b' : 'y'}">${a.state}</span></div><div class="note">${esc(a.issue)}</div><div>→ ${esc(a.action)} <span class="note">· ${esc(a.due)}</span></div></div>`).join('')}</div>
+  </div>
+  <h2>Registro</h2>
+  <div class="tw"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Zona</th><th>Falta</th><th>Atendió</th><th>Acción</th><th>Respuesta</th><th>Evidencia</th></tr></thead><tbody>
+  ${L.slice(0, 80).map((x) => { const old = Date.now() - x.at > keep * 86400000; return `<tr><td>${x.id}</td><td>${fmtD(x.at)} ${fmtT(x.at)}</td><td>${esc(x.zone)}</td><td>${esc(tName(x.type))}</td><td>${esc(x.by || '—')}</td><td>${x.state === 'abierta' ? '<span class="pill r">Abierta</span>' : esc(x.action)}</td><td>${x.closedAt ? Math.round((x.closedAt - x.at) / 60000) + ' min' : '—'}</td><td>${old ? '<span class="note">borrada</span>' : `<img class="thumb" src="${x.img}" alt="" data-zoom="${x.img}" data-cap="Folio ${x.id} · ${esc(x.zone)}">`}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <p class="note">Las fotos se guardan con caras difuminadas y se borran a los ${keep} días; el registro queda sin foto. Quien atendió aparece por puesto, no por nombre del trabajador.</p>`;
+};
+V.corp = () => {
+  const months = ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  const c = [94.1, 95.0, 95.8, 96.6, 97.2, +compliance(S.list)];
+  const ir = [4.2, 3.8, 3.1, 2.9, 2.4, 2.1];
+  return `<h1>Indicadores del mes · Planta Acuña</h1><p class="lead">Solo números agregados por planta, zona y turno. Sin nombres, sin caras y sin video: así puede salir de la planta hacia el corporativo.</p>
+  <div class="grid g4">
+    <div class="card kpi ok"><small>Cumplimiento de equipo</small><b>${c[5]}%</b><span>+${(c[5] - c[4]).toFixed(1)} vs. noviembre</span></div>
+    <div class="card kpi"><small>Alertas por 1,000 horas-persona</small><b>${ir[5]}</b><span>bajando desde julio</span></div>
+    <div class="card kpi"><small>Atendidas en menos de ${S.rules.escalateMin} min</small><b>${pct(S.list.filter((x) => x.closedAt && !x.esc).length, S.list.filter((x) => x.closedAt).length)}%</b><span>por el supervisor</span></div>
+    <div class="card kpi"><small>Acciones correctivas</small><b>${S.actions.filter((a) => a.state === 'Cerrada').length}/${S.actions.length}</b><span>cerradas</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>Cumplimiento por mes</h2><div class="bars">${c.map((v, i) => `<div><b>${v}%</b><i style="height:${(v - 90) * 12}%"></i><span>${months[i]}</span></div>`).join('')}</div></div>
+    <div class="card"><h2>Alertas por 1,000 horas-persona</h2><div class="bars">${ir.map((v, i) => `<div><b>${v}</b><i style="height:${v / 4.5 * 100}%;background:#64748B"></i><span>${months[i]}</span></div>`).join('')}</div></div>
+  </div>
+  <p class="note">Datos de ejemplo. El reporte se genera dentro de la planta y solo se envían estos totales.</p>`;
+};
+V.reglas = () => {
+  const R = S.rules;
+  const sw = (k, v, lock) => `<label class="pill ${v ? 'g' : 'r'}" style="cursor:${lock ? 'not-allowed' : 'pointer'}"><input type="checkbox" data-rule="${k}" ${v ? 'checked' : ''} ${lock ? 'disabled' : ''} style="accent-color:var(--ok)"> ${v ? 'Sí' : 'No'}${lock ? ' · fijo' : ''}</label>`;
+  return `<h1>Reglas de esta planta</h1><p class="lead">Lo que hace a Bendix-C distinto a un programa de caja: cada empresa define qué se detecta, a quién le llega, por dónde y cuánto se guarda. Estas son las reglas de ejemplo para una planta de un grupo alemán.</p>
+  <div class="grid g2">
+    <div>
+      <h2>Qué detecta</h2><div class="box">
+        ${TYPES.map((t) => `<div class="rule"><b>${t.t}</b><small>${{ chaleco: 'Chaleco de alta visibilidad en andenes, patio y almacén.', casco: 'Casco en líneas y andenes.', zona: 'Polígonos dibujados sobre cada cámara (plataformas, acordonamientos).', pasillo: 'Personas dentro del pasillo marcado para montacargas.' }[t.id]}</small><div class="v">${sw('detect.' + t.id, R.detect[t.id])}</div></div>`).join('')}
+      </div>
+      <h2>A quién le llega</h2><div class="box">
+        <div class="rule"><b>Supervisor de la zona</b><small>En el momento: pantalla de la zona y torreta.</small><div class="v"><span class="pill b">Inmediato</span></div></div>
+        <div class="rule"><b>Gerente de planta</b><small>Si nadie atiende la alerta en este tiempo.</small><div class="v"><input type="number" min="1" max="30" value="${R.escalateMin}" data-num="escalateMin" style="width:72px"> min</div></div>
+        <div class="rule"><b>Seguridad e Higiene</b><small>Expediente completo y resumen diario.</small><div class="v"><span class="pill b">Diario</span></div></div>
+        <div class="rule"><b>Corporativo</b><small>Solo indicadores agregados, sin nombres ni caras.</small><div class="v"><span class="pill b">Mensual</span></div></div>
+      </div>
+    </div>
+    <div>
+      <h2>Por dónde llega</h2><div class="box">
+        <div class="rule"><b>Pantalla en planta</b><small>Monitor de la zona y del cuarto de control.</small><div class="v">${sw('channels.pantalla', R.channels.pantalla)}</div></div>
+        <div class="rule"><b>Torreta o bocina</b><small>Aviso visual y sonoro en la zona.</small><div class="v">${sw('channels.torreta', R.channels.torreta)}</div></div>
+        <div class="rule"><b>Correo interno</b><small>Solo dentro de la red de la empresa.</small><div class="v">${sw('channels.correo', R.channels.correo)}</div></div>
+        <div class="rule"><b>WhatsApp</b><small>Sale de la red de la planta. No permitido por la política de esta planta.</small><div class="v">${sw('channels.whatsapp', R.channels.whatsapp, true)}</div></div>
+      </div>
+      <h2>Privacidad y seguridad</h2><div class="box">
+        <div class="rule"><b>Difuminar caras en la evidencia</b><small class="law">Datos personales (México) · Unión Europea</small><div class="v">${sw('faces', R.faces, true)}</div></div>
+        <div class="rule"><b>Reconocimiento facial</b><small class="law">No se identifica a nadie · Ley de IA europea</small><div class="v">${sw('faceId', R.faceId, true)}</div></div>
+        <div class="rule"><b>El video sale de la planta</b><small class="law">Red de planta aislada · ciberseguridad automotriz</small><div class="v">${sw('leavesPlant', R.leavesPlant, true)}</div></div>
+        <div class="rule"><b>Guardar fotos de evidencia</b><small>Después se borran y queda solo el registro.</small><div class="v"><input type="number" min="1" max="365" value="${R.retentionDays}" data-num="retentionDays" style="width:72px"> días</div></div>
+        <div class="rule"><b>Reportes por trabajador</b><small class="law">Comité de trabajadores · solo por zona y turno</small><div class="v"><span class="pill r">No</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="row noprint" style="margin-top:16px"><span class="note">Los cambios se guardan en este navegador (prototipo).</span><span class="sp"></span><button class="btn bad" id="reset">Reiniciar datos de ejemplo</button></div>`;
+};
+
+function render() {
+  navBadges();
+  $('#main').innerHTML = V[S.role]();
+  tick();
+}
+// ── eventos ───────────────────────────────────────────────────
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const r = t.closest('[data-role]'); if (r) { S.role = r.dataset.role; save(); render(); scrollTo(0, 0); return; }
+  const rs = t.closest('[data-reason]'); if (rs) { rs.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === rs)); return; }
+  const c = t.closest('[data-close]'); if (c) { const id = +c.dataset.close; const sel = document.querySelector(`[data-for="${id}"] [aria-pressed=true]`); close(id, sel ? sel.dataset.reason : 'Se corrigió en sitio', c.dataset.by); return; }
+  const f = t.closest('[data-false]'); if (f) { close(+f.dataset.false, 'Falsa alarma', f.dataset.by); return; }
+  const es = t.closest('[data-esc]'); if (es) { const x = S.list.find((y) => y.id === +es.dataset.esc); x.esc = true; save(); render(); toast('Se avisó al gerente'); return; }
+  const sm = t.closest('[data-sim]'); if (sm) { simulate(sm.dataset.sim); return; }
+  const z = t.closest('[data-zoom]'); if (z) { $('#viewImg').src = z.dataset.zoom; $('#viewTxt').textContent = z.dataset.cap + ' · caras difuminadas'; $('#view').hidden = false; return; }
+  if (t.closest('#view')) { $('#view').hidden = true; return; }
+  if (t.id === 'csv') {
+    const rows = [['Folio', 'Fecha', 'Hora', 'Zona', 'Cámara', 'Falta', 'Estado', 'Atendió', 'Acción', 'Minutos de respuesta', 'Escalada']].concat(S.list.map((x) => [x.id, fmtD(x.at), fmtT(x.at), x.zone, x.cam, tName(x.type), x.state, x.by || '', x.action || '', x.closedAt ? Math.round((x.closedAt - x.at) / 60000) : '', x.esc ? 'Sí' : 'No']));
+    const csv = '\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'expediente-bendix-c.csv'; a.click(); return;
+  }
+  if (t.id === 'reset') { if (confirm('¿Reiniciar los datos de ejemplo?')) { S = seed(); save(); render(); } }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'zoneSel') { S.zone = t.value; save(); render(); }
+  if (t.id === 'ehsDays') { S.ehsDays = +t.value; save(); render(); }
+  if (t.dataset.rule) { const [a, b] = t.dataset.rule.split('.'); if (b) S.rules[a][b] = t.checked; else S.rules[a] = t.checked; save(); render(); }
+  if (t.dataset.num) { S.rules[t.dataset.num] = Math.max(1, +t.value || 1); save(); render(); }
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#view').hidden = true; });
+render();
+setInterval(tick, 1000);
+// alertas nuevas de vez en cuando, para ver el flujo
+setInterval(() => { if (Math.random() < 0.5) simulate(Math.random() < 0.4 ? S.zone : null); }, 45000);
+</script>
+</body>
+</html>

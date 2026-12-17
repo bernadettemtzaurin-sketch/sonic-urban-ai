@@ -1,0 +1,47 @@
+:root{--bg:#0F1B33;--card:#16264A;--line:#2A3F6B;--txt:#F2F5FA;--mut:#9FB0CC;--acc:#E3262F;--ok:#2BB673;--bad:#E3262F;--pend:#9AA7A6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Montserrat,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(15,27,51,.97);border-bottom:1px solid var(--line)}
+header b{font:700 18px "Space Grotesk",Inter,sans-serif;letter-spacing:.06em;color:var(--acc)}
+header small{display:block;color:var(--mut);font-size:12px}
+.hr{display:flex;gap:8px;align-items:center}
+.live{font:600 12px Inter;color:var(--mut)}.live.on{color:var(--bad)}
+main{max-width:720px;margin:0 auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 8px;font:600 15px "Space Grotesk",Inter,sans-serif}.card h2 small{color:var(--mut);font-weight:400}
+summary{cursor:pointer;font:600 15px "Space Grotesk",Inter,sans-serif}
+.help{color:var(--mut);font-size:13px;margin:6px 0}.center{text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{flex-direction:column;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt);font:600 15px Inter}
+.seg button small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.seg button[aria-checked=true]{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}.seg button[aria-checked=true] small{color:#3a2a10}
+.req{display:flex;gap:14px;align-items:center;margin-top:8px;font-size:14px}.req span{color:var(--mut)}
+#stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;width:100%}
+#video,#still,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#still{display:none}
+#msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;padding:0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{flex:1;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#1E3360;color:var(--txt);font:600 14px Inter;text-align:center;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.sm{min-height:32px;padding:4px 10px;flex:none;font-size:12px}
+#perf{color:var(--mut);font-size:12px;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kpis.two{grid-template-columns:1fr 1fr}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.kpis b{display:block;font:700 26px "Space Grotesk",Inter;line-height:1.1}.kpis span{font-size:11px;color:var(--mut)}
+.kpis .ok b{color:var(--ok)}.kpis .bad b{color:var(--bad)}.kpis .pend b{color:var(--pend)}
+.meter{height:10px;border-radius:6px;background:#2a3e40;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.alert{background:#4a1612;border:1px solid var(--bad);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;animation:pulse 1s ease 2}
+.alert b{color:#ffb3ab}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(240,86,74,.25)}}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0}
+label input:not([type=checkbox]){display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0F1B33;color:var(--txt);font:15px Inter}
+label.inline{display:flex;gap:8px;align-items:center;color:var(--txt)}
+.req label{display:flex;gap:6px;align-items:center;margin:0;color:var(--txt);font-size:14px}
+.log{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.ev{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#0F1B33;border-radius:10px;padding:8px;border-left:4px solid var(--bad)}
+.ev.done{border-left-color:var(--ok);opacity:.7}
+.ev img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#000}
+.ev b{display:block;font-size:14px}.ev span{font-size:12px;color:var(--mut)}
+.ev button{flex:none;min-height:34px;font-size:12px;padding:4px 8px}
+[hidden]{display:none!important}

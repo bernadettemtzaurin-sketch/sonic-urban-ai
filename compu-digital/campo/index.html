@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1B33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CD Campo">
+<title>CD Campo · Compu-Digital</title>
+<link rel="stylesheet" href="../assets/brand.css">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="campo.css?v=2">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+</head><body>
+<header class="noprint">
+ <div><div class="cd-logo"></div><div class="ttl">CD CAMPO · instalación guiada</div></div>
+ <div class="hr"><button id="install" class="sm" hidden>Instalar</button><button id="home" class="sm" hidden>Servicios</button></div>
+</header>
+<main>
+ <!-- inicio -->
+ <section id="vHome">
+  <section class="card">
+   <h2>Nuevo servicio</h2>
+   <label>Técnico<input id="nTech" placeholder="Nombre del técnico"></label>
+   <label>Cliente o planta<input id="nClient" placeholder="Ej. Bendix · Planta Acuña"></label>
+   <label>Orden de trabajo<input id="nOrder" placeholder="Ej. OT-2412-018"></label>
+   <label>Servicio<select id="nSvc"></select></label>
+   <button id="nGo" class="pri">Empezar</button>
+   <p class="help">La app guía cada paso, pide foto, revisa con IA que se vea lo que debe verse y arma el reporte con firma del cliente. Todo se guarda en el teléfono aunque no haya señal.</p>
+  </section>
+  <section class="card">
+   <h2>Servicios guardados</h2>
+   <div id="jobs" class="jobs"></div>
+  </section>
+ </section>
+
+ <!-- trabajo -->
+ <section id="vJob" hidden>
+  <section class="card head">
+   <div><b id="jTitle"></b><span id="jMeta"></span></div>
+   <div class="meter"><i id="jBar"></i></div>
+   <p id="jProg" class="help"></p>
+  </section>
+  <div id="steps" class="steps"></div>
+  <section class="card" id="close">
+   <h2>Entrega al cliente</h2>
+   <label>Recibe (nombre y puesto)<input id="cName" placeholder="Ej. Ing. Laura Pérez · Mantenimiento"></label>
+   <p class="help">Firma de conformidad</p>
+   <canvas id="sign" width="600" height="220"></canvas>
+   <div class="row"><button id="signClear">Borrar firma</button><button id="report" class="pri">Generar reporte</button></div>
+   <p id="closeMsg" class="help"></p>
+  </section>
+ </section>
+
+ <!-- reporte -->
+ <section id="vReport" hidden>
+  <div class="row noprint"><button id="rPrint" class="pri">Imprimir / PDF</button><a id="rWa" class="btn" target="_blank" rel="noopener">WhatsApp</a><button id="rJson">Datos (JSON)</button><button id="rBack">Volver</button></div>
+  <article id="rDoc" class="report"></article>
+ </section>
+</main>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<script src="../assets/logo.js"></script>
+<script type="module" src="campo.js?v=2"></script>
+<script>
+ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+ let deferred; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('install').hidden = false; });
+ document.getElementById('install').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('install').hidden = true; };
+</script>
+</body></html>

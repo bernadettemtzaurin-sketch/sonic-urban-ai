@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Montserrat:wght@400;500;600;700;800&display=swap');
+:root{--red:#C1121F;--red2:#E3262F;--blue:#1F5FAD;--blue2:#3D8BE0;--navy:#0F1B33;--navy2:#16264A;--navy3:#1E3360;--ink:#F2F5FA;--mut:#9FB0CC;--line:#2A3F6B;--ok:#2BB673;--warn:#F2A33A;--bad:#E3262F;--paper:#F4F6FA;--txt:#14213D}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+.disp{font-family:Michroma,Montserrat,sans-serif;letter-spacing:.02em}
+.logo{height:40px;width:auto;display:block}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px Montserrat;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(193,18,31,.12);color:var(--red2);border:1px solid rgba(227,38,47,.35)}
+.chip.blue{background:rgba(61,139,224,.12);color:var(--blue2);border-color:rgba(61,139,224,.35)}
+.chip.ok{background:rgba(43,182,115,.12);color:var(--ok);border-color:rgba(43,182,115,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--navy3);color:var(--ink);font:700 14px Montserrat;text-decoration:none;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent}

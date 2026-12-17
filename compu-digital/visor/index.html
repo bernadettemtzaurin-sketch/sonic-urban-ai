@@ -18,8 +18,9 @@ header{position:fixed;top:0;left:0;right:0;height:60px;background:#fff;border-bo
 .cd-logo{height:30px;width:auto;display:block}.cd-logo svg{height:30px;width:auto;display:block}
 header .t{font-weight:700;font-size:15px;color:var(--mut);border-left:1px solid var(--line);padding-left:12px}
 header .sp{flex:1}
-.who{font-size:13px;font-weight:600;background:#EEF1F5;border-radius:999px;padding:6px 12px;white-space:nowrap}
-.back{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 15px var(--f);cursor:pointer}
+@media(max-width:520px){header .t{display:none}.cd-logo,.cd-logo svg{height:24px}header{gap:8px}}
+.who{max-width:46vw;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;background:#EEF1F5;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.back{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;font:700 18px var(--f);cursor:pointer}
 main{padding:80px 18px 30px;max-width:900px;margin:0 auto}
 h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
 .lead{color:var(--mut);margin:0 0 20px}
@@ -42,9 +43,9 @@ h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
 </head>
 <body>
 <header>
+  <button class="back" id="back" hidden>←</button>
   <div class="cd-logo"></div><span class="t">Visor</span><span class="sp"></span>
   <span class="who" id="who" hidden></span>
-  <button class="back" id="back" hidden>← Volver</button>
 </header>
 
 <main id="home" hidden>
@@ -123,7 +124,7 @@ setInterval(() => {
   $('hola').textContent = `Hola, ${S.nombre}`;
   $('apps').innerHTML = S.apps.map((a) => `<button class="app" data-app="${a.id}"><img src="${IMG[a.id] || ''}" alt=""><div><b>${a.titulo}</b><span>${DESC[a.id] || ''}</span></div><i>›</i></button>`).join('');
   document.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { location.hash = b.dataset.app; }));
-  const tick = () => { const l = left(); if (!l) return lock('Tu acceso venció', 'Pide uno nuevo a BeClectic para seguir viendo los modelos.'); $('who').textContent = `${S.nombre} · vence en ${l}`; $('who').hidden = false; $('vence').textContent = `Acceso personal de ${S.nombre}. Vence el ${new Date(S.vence).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}.`; };
+  const tick = () => { const l = left(); if (!l) return lock('Tu acceso venció', 'Pide uno nuevo a BeClectic para seguir viendo los modelos.'); $('who').textContent = `${S.nombre} · ${l}`; $('who').title = `Vence en ${l}`; $('who').hidden = false; $('vence').textContent = `Acceso personal de ${S.nombre}. Vence el ${new Date(S.vence).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}`; };
   tick(); ticker = setInterval(tick, 30000);
   watermark(); route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/visor/sw.js', { scope: '/visor/' }).catch(() => {});

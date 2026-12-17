@@ -2,291 +2,227 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CEREBRO · Compu-Digital</title>
-<meta name="theme-color" content="#0F1B33">
-<link rel="stylesheet" href="../assets/brand.css">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
 <style>
-body{background:#0B1528;color:var(--ink)}
-.bg{position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,rgba(61,139,224,.045) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(61,139,224,.045) 0 1px,transparent 1px 44px),radial-gradient(900px 500px at 100% 0,rgba(193,18,31,.16),transparent 60%)}
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:6}.side nav{display:flex;overflow:auto}.side .foot{display:none}}
-.side{background:rgba(15,27,51,.96);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:12px}
-.side .cd-logo{background:#fff;border-radius:10px;padding:6px 10px}.side .cd-logo svg{width:100%;height:auto;display:block}
-.brandline{font:800 13px Montserrat;color:var(--red2);letter-spacing:.12em;text-align:center}
-.side nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
-.side nav a.on{background:var(--navy3);color:#fff;box-shadow:inset 3px 0 0 var(--red2)}
-.side nav a .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
-.side .foot{margin-top:auto;font-size:12px;color:var(--mut)}
-main{padding:20px 22px 60px;max-width:1300px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.top h1{font-size:22px;margin:4px 0 0}.top p{margin:4px 0 0;color:var(--mut);font-size:14px}
-.demo{font-size:12px;color:var(--warn);border:1px solid rgba(242,163,58,.4);background:rgba(242,163,58,.08);padding:6px 10px;border-radius:8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
-.k{background:rgba(22,38,74,.85);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:.2s}
-.k:hover{border-color:var(--blue2);transform:translateY(-2px)}
-.k span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.k b{display:block;font:800 22px Montserrat;margin:6px 0}
-.k i{font-style:normal;font-size:12px}
-.g{color:var(--ok)}.y{color:var(--warn)}.r{color:#ff7b74}
-.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
-@media(max-width:1000px){.cols{grid-template-columns:1fr}}
-.box{background:rgba(22,38,74,.85);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.box h2{font-size:16px;margin:0 0 2px}.box .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
-.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
-.row:hover{background:var(--navy3);border-color:var(--line)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 13px Montserrat;flex:none;background:var(--blue)}
-.row .nm{font-weight:700}.row small{display:block;color:var(--mut);font-size:12px}
-.row .sc{margin-left:auto;text-align:right}.row .sc b{font:800 16px Montserrat}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
-.pill.r{background:rgba(227,38,47,.18)}.pill.y{background:rgba(242,163,58,.16)}.pill.g{background:rgba(43,182,115,.16)}
-.bars{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:10px}
-.bars button{flex:1;border:0;border-radius:6px 6px 0 0;background:var(--blue);cursor:pointer;position:relative;min-width:0}
-.bars button.pk{background:var(--red2)}.bars button.sel{outline:3px solid #fff}
-.bars button span{position:absolute;bottom:-20px;left:0;right:0;font-size:11px;color:var(--mut)}
-.bars button em{position:absolute;top:-18px;left:0;right:0;font-style:normal;font-size:11px;color:#fff}
-.detail{margin-top:30px;background:var(--navy3);border-radius:12px;padding:12px;font-size:14px}
-.zones{position:relative;background:#F4F6FA;border-radius:12px;height:260px}
-.zone{position:absolute;border-radius:8px;border:0;cursor:pointer;color:#14213D;font:700 12px Montserrat;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{border:1px solid var(--line);background:transparent;color:var(--mut);padding:7px 12px;border-radius:9px;font:600 13px Montserrat;cursor:pointer}
-.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
-.svc{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
-.svc:hover{border-color:var(--blue2)}
-.prog{height:6px;border-radius:4px;background:#2a3f6b;overflow:hidden;grid-column:1/-1}.prog i{display:block;height:100%;background:var(--ok)}
-.mod{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-.mod h3{margin:0 0 4px;font-size:15px}.mod p{margin:0;color:var(--mut);font-size:13px}
-.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.who button{border:1px solid var(--line);background:var(--navy2);color:var(--ink);border-radius:999px;padding:4px 10px;font:600 12px Montserrat;cursor:pointer}
-.who button.as{background:var(--ok);border-color:var(--ok);color:#06281a}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#0F1B33;border-left:1px solid var(--line);z-index:20;transform:translateX(105%);transition:.3s;overflow:auto;padding:20px}
+:root{--bg:#F5F6F8;--card:#fff;--line:#E3E6EB;--txt:#14213D;--mut:#5E6B80;--red:#C1121F;--blue:#1F5FAD;--blue2:#DCE8F7;--ok:#1E8E57;--okbg:#E5F4EC;--warn:#B86E00;--warnbg:#FFF3DF;--badbg:#FDECEC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hw{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.cd-logo{width:200px}.cd-logo svg{width:100%;height:auto;display:block}
+.prod{font-weight:700;font-size:14px;color:var(--mut);border-left:1px solid var(--line);padding-left:16px}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--mut);font-weight:600;font-size:14px}
+nav a.on{background:var(--bg);color:var(--txt)}
+nav a .b{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px}
+main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.demo{font-size:12px;color:var(--mut);background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.4fr 1fr}
+@media(max-width:900px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}@media(max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi span{font-size:13px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-size:28px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.kpi small{font-size:12px;font-weight:600}
+.up{color:var(--ok)}.down{color:var(--red)}.neu{color:var(--mut)}
+.act{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--red)}
+.act.w{border-left-color:var(--warn)}.act.b{border-left-color:var(--blue)}
+.act .amt{font-size:24px;font-weight:700}
+.act p{margin:0}
+.act .who{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--txt);font:600 13px Montserrat,sans-serif;cursor:pointer;text-decoration:none}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right}
+th:hover{color:var(--txt)}th.s::after{content:" ↓"}th.s.asc::after{content:" ↑"}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover{background:#F8F9FB}
+tfoot td{font-weight:700;background:#FAFBFC;cursor:default}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--red)}.pill.n{background:var(--bg);color:var(--mut)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--blue2);color:var(--blue);display:inline-grid;place-items:center;font-size:12px;font-weight:700;margin-right:8px;vertical-align:middle}
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:14px;padding-bottom:22px}
+.chart button{flex:1;border:0;padding:0;background:none;height:100%;position:relative;cursor:pointer;display:flex;align-items:flex-end}
+.chart .bar{width:100%;background:var(--blue);border-radius:4px 4px 0 0}
+.chart .avg{position:absolute;left:0;right:0;border-top:2px dashed #9AA6B8}
+.chart span{position:absolute;bottom:-20px;left:0;right:0;font-size:11px;color:var(--mut);text-align:center}
+.chart button.sel .bar{background:var(--red)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--blue);vertical-align:-2px;margin-right:4px}.legend i.d{background:none;border-top:2px dashed #9AA6B8;height:0;vertical-align:3px}
+.note{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+.meter{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;min-width:80px}.meter i{display:block;height:100%;background:var(--ok)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;border-left:1px solid var(--line);z-index:20;transform:translateX(105%);transition:.25s;overflow:auto;padding:22px;box-shadow:-10px 0 30px rgba(20,33,61,.08)}
 .drawer.on{transform:none}
-.shade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19;display:none}.shade.on{display:block}
-.drawer h2{margin:6px 0;font-size:20px}
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.mgrid div{background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:10px}.mgrid span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.mgrid b{display:block;font:800 16px Montserrat;margin-top:4px}
-.ev{border-left:3px solid var(--ok);padding:8px 10px;background:var(--navy2);border-radius:0 10px 10px 0;margin:8px 0;font-size:13px}
-.ev.bad{border-color:var(--red2)}.ev.mid{border-color:var(--warn)}
-.ev b{display:block}
-.shot{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
-.close{position:absolute;top:14px;right:14px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#14213D;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:30;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}.toast.on{opacity:1}
-.feed div{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}.feed div:hover{color:#fff}
-.feed .t{color:var(--mut);width:44px;flex:none;font-family:ui-monospace,Menlo,monospace}
-.tag{font:700 10px Montserrat;padding:2px 6px;border-radius:5px;background:var(--navy3);color:var(--blue2);margin-right:6px;text-transform:uppercase}
+.shade{position:fixed;inset:0;background:rgba(20,33,61,.25);z-index:19;display:none}.shade.on{display:block}
+.drawer h2{font-size:20px;margin:4px 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.kv div{background:var(--bg);border-radius:8px;padding:10px}.kv span{font-size:12px;color:var(--mut);font-weight:600}.kv b{display:block;font-size:18px}
+.ev{border-left:3px solid var(--ok);padding:8px 10px;background:var(--bg);border-radius:0 8px 8px 0;margin:8px 0;font-size:14px}
+.ev.r{border-color:var(--red)}.ev.w{border-color:var(--warn)}
+.x{position:absolute;top:14px;right:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--txt);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:92vw}.toast.on{opacity:1}
+.section{margin-top:18px}
+a.card{text-decoration:none;color:inherit}a.card:hover{border-color:#C9CFD8}
 </style></head><body>
-<div class="bg"></div>
-<div class="app">
- <aside class="side">
-  <div class="cd-logo"></div>
-  <div class="brandline">CEREBRO</div>
-  <nav id="nav"></nav>
-  <div class="foot">Datos de ejemplo para la demostración.<br><a href="../" style="color:var(--blue2)">← Volver al mapa</a></div>
- </aside>
- <main id="main"></main>
-</div>
-<div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer"></aside>
-<div class="toast" id="toast"></div>
+<header><div class="hw"><div class="cd-logo"></div><div class="prod">CEREBRO · panel de operación</div><nav id="nav"></nav></div></header>
+<main id="main"></main>
+<div class="shade" id="shade"></div><aside class="drawer" id="drawer"></aside><div class="toast" id="toast"></div>
 <script src="../assets/logo.js"></script>
 <script>
-// ── datos de ejemplo ─────────────────────────────────────────
-const MOD = {
- etiq: { n: 'Etiquetado y peinado de cableado', d: 'Guía en CD Campo: cuando la foto del rack no pasa, la app muestra el ejemplo correcto y los 4 pasos antes de repetir la foto.', where: 'En campo' },
- altura: { n: 'Trabajo en alturas', d: 'Revisión de arnés, línea de vida y escalera antes de subir. La foto de seguridad se revisa con IA.', where: 'En campo' },
- domo: { n: 'Montaje y sellado de cámaras', d: 'Altura, ángulo, sellado contra agua y bucle de goteo en exterior.', where: 'En campo' },
- fibra: { n: 'Fusión y medición de fibra', d: 'Pérdida por empalme y registro de medición en el reporte.', where: 'En campo' },
- mostrador: { n: 'Atención en mostrador', d: 'Tiempo de espera, saludo en menos de 1 minuto y ofrecer kit completo.', where: 'En tienda' },
- cotiza: { n: 'Seguimiento de cotizaciones', d: 'Dar seguimiento a los 3 y 7 días con el mensaje preparado.', where: 'Ventas' },
- planos: { n: 'Levantamiento y planos', d: 'Plano de ubicación con alturas y ángulos antes de programar la instalación.', where: 'Ingeniería' }
+const money = n => '$' + Math.round(n).toLocaleString('es-MX');
+const T = [
+ { id: 'jp', n: 'Juan Pérez', u: 'Unidad 05', srv: 22, rev: 186400, first: 95, re: 0, safe: 100, csat: 4.9, hrs: 3.1 },
+ { id: 'lr', n: 'Luis Ruiz', u: 'Unidad 02', srv: 14, rev: 142900, first: 90, re: 1, safe: 100, csat: 4.7, hrs: 4.2 },
+ { id: 'ms', n: 'Mario Soto', u: 'Unidad 03', srv: 17, rev: 121300, first: 68, re: 3, safe: 88, csat: 4.1, hrs: 4.6 },
+ { id: 'rc', n: 'Rubén Cárdenas', u: 'Unidad 04', srv: 19, rev: 133800, first: 84, re: 1, safe: 95, csat: 4.6, hrs: 3.6 }
+];
+const EVID = {
+ jp: [['ok', 'OT-0418 · Bendix · CCTV nave 2', '7 de 7 pasos con foto aprobada. Firmado por el cliente.'], ['ok', 'OT-0414 · Tienda · CCTV mostrador', 'Imagen enfocada, grabación activa.']],
+ lr: [['ok', 'OT-0417 · Planta 2 · red y rack', '24 nodos certificados.'], ['w', 'OT-0410 · Planta 3 · fibra', 'Pérdida de 0.18 dB en un empalme (límite 0.15). Se rehízo.']],
+ ms: [['r', 'OT-0415 · Bendix · control de acceso', 'Falta foto de etiquetado. La factura de $41,300 está detenida.'], ['r', 'Foto de seguridad · 10 dic', 'Sin chaleco al subir a escalera.'], ['w', 'OT-0409 · Planta 3 · GPS', 'Antena con vista parcial. Retrabajo programado.']],
+ rc: [['ok', 'OT-0416 · Planta 6 · CCTV 8 cámaras', 'Completo y firmado.'], ['w', 'OT-0412 · Tienda · cliente', 'Regreso por cámara desenfocada.']]
 };
-const P = [
- { id: 'jp', n: 'Juan Pérez', r: 'Técnico instalador', a: 'Campo', u: 'Unidad 05', sc: 96, tr: '+3', c: '#1F5FAD',
-   m: [['Servicios del mes', '22'], ['Fotos aprobadas a la primera', '95%'], ['Retrabajos', '0'], ['Seguridad (casco y chaleco)', '100%']],
-   ev: [['ok', 'OT-0418 · Bendix · CCTV nave 2', '7/7 pasos · cableado en canaleta y etiquetado (calificación A)'], ['ok', 'OT-0414 · Tienda · CCTV mostrador', 'Imagen enfocada y grabación activa']], fails: [], need: [] },
- { id: 'ms', n: 'Mario Soto', r: 'Técnico instalador', a: 'Campo', u: 'Unidad 03', sc: 74, tr: '-6', c: '#C1121F',
-   m: [['Servicios del mes', '17'], ['Fotos aprobadas a la primera', '68%'], ['Retrabajos', '3'], ['Seguridad (casco y chaleco)', '88%']],
-   ev: [['bad', 'OT-0415 · Bendix · control de acceso', 'No pasa: no se ve el etiquetado. Factura de $41,300 detenida.'], ['mid', 'OT-0409 · Planta 3 · GPS', 'Antena con vista parcial al cielo'], ['bad', 'Foto de seguridad · 10 dic', 'Sin chaleco al subir a escalera']],
-   fails: ['Etiquetado de cableado (3 veces este mes)', 'Foto de seguridad sin chaleco (1 vez)'], need: ['etiq', 'altura'] },
- { id: 'lr', n: 'Luis Ruiz', r: 'Técnico de redes y fibra', a: 'Campo', u: 'Unidad 02', sc: 91, tr: '+1', c: '#1F5FAD',
-   m: [['Servicios del mes', '14'], ['Fotos aprobadas a la primera', '90%'], ['Retrabajos', '1'], ['Seguridad (casco y chaleco)', '100%']],
-   ev: [['ok', 'OT-0417 · Planta 2 · red y rack', '24 nodos certificados'], ['mid', 'OT-0410 · Planta 3 · fibra', 'Pérdida 0.18 dB en un empalme (límite 0.15)']], fails: ['Pérdida de empalme fuera de rango (1 vez)'], need: ['fibra'] },
- { id: 'ar', n: 'Ana Rocha', r: 'Ingeniera de proyectos', a: 'Ingeniería', u: 'Oficina', sc: 72, tr: '-4', c: '#6B6E73',
-   m: [['Proyectos activos', '6'], ['Planos a tiempo', '67%'], ['Instalaciones retrasadas por plano', '2'], ['Cambios después de instalar', '1']],
-   ev: [['bad', 'Planta 5 · red', 'Sin plano: la instalación no tiene fecha'], ['mid', 'Bendix nave 4 · CCTV', 'Plano al 80%, faltan alturas']], fails: ['2 proyectos sin plano'], need: ['planos'] },
- { id: 'dv', n: 'Daniela Vega', r: 'Ventas industriales', a: 'Ventas', u: 'Oficina', sc: 88, tr: '+5', c: '#1F5FAD',
-   m: [['Cotizaciones enviadas', '19'], ['Cierre', '37%'], ['Sin seguimiento > 7 días', '3'], ['Ticket promedio', '$48,200']],
-   ev: [['ok', 'Planta 6 · CCTV 16 cámaras', 'Cotización enviada, descuento autorizado'], ['mid', '3 cotizaciones', 'Sin seguimiento desde hace 7 días']], fails: ['3 cotizaciones sin seguimiento'], need: ['cotiza'] },
- { id: 'rg', n: 'Raúl Garza', r: 'Mostrador', a: 'Tienda', u: 'Turno matutino', sc: 81, tr: '0', c: '#1F5FAD',
-   m: [['Clientes atendidos (semana)', '96'], ['Espera promedio', '4 min 10 s'], ['Ventas de kits', '6'], ['Clientes que se fueron sin atención', '5']],
-   ev: [['ok', 'Kits de 4 cámaras', '6 vendidos esta semana'], ['mid', 'Martes 12:00–13:00', '5 clientes esperaron más de 8 min']], fails: ['Esperas largas a mediodía'], need: ['mostrador'] },
- { id: 'lc', n: 'Laura Cantú', r: 'Facturación y cobranza', a: 'Facturación', u: 'Oficina', sc: 84, tr: '+2', c: '#6B6E73',
-   m: [['Facturas emitidas', '31'], ['Detenidas por evidencia', '1'], ['Días promedio de cobro', '18'], ['Por cobrar', '$126,500']],
-   ev: [['ok', 'OT-0418 · Bendix', 'Reporte firmado, factura emitida'], ['bad', 'OT-0415 · Bendix', 'Detenida: falta evidencia del técnico']], fails: [], need: [] }
-];
-const HOURS = [['9', 4], ['10', 7], ['11', 9], ['12', 14], ['13', 11], ['14', 8], ['15', 10], ['16', 18], ['17', 15], ['18', 9], ['19', 5]];
-const ZONES = [
- { n: 'Mostrador', x: 5, y: 6, w: 90, h: 16, v: 100, d: 'Toda venta pasa por aquí. Espera promedio 3 min 20 s; a las 12:00 sube a 8 min.' },
- { n: 'Kits CCTV', x: 10, y: 34, w: 24, h: 50, v: 85, d: 'La zona más visitada. 6 de cada 10 clientes se detienen; precios poco visibles.' },
- { n: 'Redes', x: 40, y: 34, w: 22, h: 50, v: 45, d: 'Se visita sobre todo por técnicos de otras empresas.' },
- { n: 'Accesorios', x: 68, y: 34, w: 24, h: 50, v: 60, d: 'Compras rápidas (cables, conectores). Buen lugar para promociones.' }
-];
+const TRAIN = { ms: ['Etiquetado y peinado de cableado', 'Trabajo en alturas'], lr: ['Fusión y medición de fibra'], rc: ['Montaje y enfoque de cámaras'] };
 const SVC = [
- { id: 'OT-0419', cl: 'Bendix', t: 'CCTV · nave 4', who: 'jp', st: 'En curso', pr: 57, steps: ['Seguridad ✓', 'Punto de instalación ✓', 'Cableado ✓', 'Montaje ✓ (A)', 'Conexión al grabador · en curso', 'Prueba de imagen', 'Entrega'] },
- { id: 'OT-0420', cl: 'Planta 3', t: 'Control de acceso', who: 'ms', st: 'Requiere atención', pr: 40, steps: ['Seguridad ✓', 'Lector ✓', 'Cerradura ✗ no se ve la cerradura alineada · capacitación guiada activada', 'Fuente y respaldo', 'Prueba de apertura', 'Entrega'] },
- { id: 'OT-0421', cl: 'Planta 2', t: 'Fibra óptica', who: 'lr', st: 'En curso', pr: 66, steps: ['Seguridad ✓', 'Ruta ✓', 'Fusión ✓ 0.09 dB', 'Distribuidor · en curso', 'Medición', 'Entrega'] },
- { id: 'OT-0415', cl: 'Bendix', t: 'Control de acceso', who: 'ms', st: 'Factura detenida', pr: 80, steps: ['Seguridad ✓', 'Lector ✓', 'Cerradura ✓', 'Fuente ✓', 'Etiquetado ✗ falta foto', 'Entrega ✓ firmada'] }
+ { ot: 'OT-0419', cl: 'Bendix', t: 'CCTV nave 4', who: 'jp', st: 'En curso', p: 4, n: 7, amt: 58200 },
+ { ot: 'OT-0420', cl: 'Planta 3', t: 'Control de acceso', who: 'ms', st: 'Foto rechazada', p: 2, n: 6, amt: 36400 },
+ { ot: 'OT-0421', cl: 'Planta 2', t: 'Fibra óptica', who: 'lr', st: 'En curso', p: 4, n: 6, amt: 44900 },
+ { ot: 'OT-0415', cl: 'Bendix', t: 'Control de acceso', who: 'ms', st: 'Sin cobrar · falta evidencia', p: 5, n: 6, amt: 41300 },
+ { ot: 'OT-0422', cl: 'Tienda', t: 'Kit 4 cámaras · cliente', who: 'rc', st: 'Programado', p: 0, n: 7, amt: 6789 }
 ];
-const EPP = [
- { a: 'Bendix · Línea 3', inc: 4, pct: 91, d: 'Más incidencias en cambio de turno (7:00–8:00). 3 de 4: sin casco.' },
- { a: 'Bendix · Almacén', inc: 0, pct: 100, d: 'Sin incidencias en la semana.' },
- { a: 'Planta 2 · Andén', inc: 2, pct: 94, d: 'Personal de transportistas sin chaleco al descargar.' }
+const HOURS = [['9', 4, 5], ['10', 7, 7], ['11', 9, 9], ['12', 14, 10], ['13', 11, 9], ['14', 8, 8], ['15', 10, 9], ['16', 18, 14], ['17', 15, 12], ['18', 9, 8], ['19', 5, 5]];
+const HOUR_NOTE = { 12: 'Una persona en mostrador. Espera promedio de 8 min; 2 clientes se fueron sin comprar.', 16: 'Hora pico del día. Dos personas en mostrador; espera de 2 min.', 17: 'Segunda hora más alta; 11 de 15 compraron.' };
+const CLI = [
+ { c: 'Bendix', a: 'Línea 3', inc: 4, comp: 91, cams: 2, d: 'Más incidencias en el cambio de turno (7:00 a 8:00). 3 de 4: sin casco.' },
+ { c: 'Bendix', a: 'Almacén', inc: 0, comp: 100, cams: 1, d: 'Sin incidencias en la semana.' },
+ { c: 'Planta 2', a: 'Andén', inc: 2, comp: 94, cams: 1, d: 'Choferes de transportistas sin chaleco al descargar.' }
 ];
-const LS = 'cerebro-cd';
-let state = { assigned: {} };
-try { state = JSON.parse(localStorage.getItem(LS)) || state; } catch {}
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch {} };
 const $ = id => document.getElementById(id);
-const pc = s => s >= 85 ? 'g' : s >= 75 ? 'y' : 'r';
-const person = id => P.find(p => p.id === id);
 const ini = n => n.split(' ').map(x => x[0]).join('').slice(0, 2);
-function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
-const attention = () => P.filter(p => p.sc < 80 || p.fails.length).sort((a, b) => a.sc - b.sc);
+const tech = id => T.find(t => t.id === id);
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3000); }
+const assigned = (() => { try { return JSON.parse(localStorage.getItem('cerebro-cap') || '{}'); } catch { return {}; } })();
+const saveA = () => { try { localStorage.setItem('cerebro-cap', JSON.stringify(assigned)); } catch { } };
 
-// ── navegación ───────────────────────────────────────────────
-const VIEWS = [['resumen', '◎', 'Resumen'], ['personas', '☺', 'Personas'], ['atencion', '⚑', 'Quién necesita atención'], ['campo', '⚒', 'Técnicos en campo'], ['tienda', '▣', 'Tienda'], ['clientes', '⛑', 'Clientes'], ['capacitacion', '✎', 'Capacitación']];
+const VIEWS = [['hoy', 'Hoy'], ['tecnicos', 'Técnicos'], ['servicios', 'Servicios'], ['tienda', 'Tienda'], ['clientes', 'Clientes']];
 function nav() {
-  const v = (location.hash || '#resumen').slice(1);
-  $('nav').innerHTML = VIEWS.map(([k, i, n]) => `<a href="#${k}" class="${k === v ? 'on' : ''}"><span>${i}</span>${n}${k === 'atencion' ? `<span class="badge">${attention().length}</span>` : ''}</a>`).join('');
-  (R[v] || R.resumen)(); window.scrollTo(0, 0);
+  const v = (location.hash || '#hoy').slice(1);
+  $('nav').innerHTML = VIEWS.map(([k, n]) => `<a href="#${k}" class="${k === v ? 'on' : ''}">${n}${k === 'hoy' ? '<span class="b">3</span>' : ''}</a>`).join('');
+  (R[v] || R.hoy)(); scrollTo(0, 0);
 }
 addEventListener('hashchange', nav);
-const head = (t, s) => `<div class="top"><div><span class="chip">${t}</span><h1 class="disp">${s}</h1></div><span class="demo">Datos de ejemplo</span></div>`;
-const prow = p => `<div class="row" data-p="${p.id}"><div class="av" style="background:${p.c}">${ini(p.n)}</div><div><span class="nm">${p.n}</span><small>${p.r} · ${p.u}</small></div><div class="sc"><b class="${pc(p.sc)}">${p.sc}%</b><small class="${+p.tr < 0 ? 'r' : 'g'}">${+p.tr > 0 ? '▲' : +p.tr < 0 ? '▼' : '='} ${p.tr}</small></div></div>`;
-function bindRows() { document.querySelectorAll('[data-p]').forEach(r => r.onclick = () => openPerson(r.dataset.p)); document.querySelectorAll('[data-s]').forEach(r => r.onclick = () => openSvc(r.dataset.s)); document.querySelectorAll('[data-go]').forEach(r => r.onclick = () => { if (r.dataset.area) window.AREA = r.dataset.area; if (location.hash === '#' + r.dataset.go) nav(); else location.hash = r.dataset.go; }); }
-
+const head = (t, s) => `<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div><span class="demo">Datos de ejemplo · diciembre</span></div>`;
 const R = {};
-R.resumen = () => {
-  const at = attention();
-  $('main').innerHTML = head('Supervisor de operaciones', 'Hoy en Compu-Digital') + `
-  <div class="kpis">
-   <button class="k" data-go="tienda"><span>Clientes en tienda</span><b>110</b><i class="g">hora pico 16:00</i></button>
-   <button class="k" data-go="campo"><span>Servicios en campo</span><b>4</b><i class="y">1 requiere atención</i></button>
-   <button class="k" data-go="atencion"><span>Personas que necesitan apoyo</span><b>${at.length}</b><i class="r">ver quién y por qué</i></button>
-   <button class="k" data-go="campo"><span>Fotos aprobadas por IA</span><b>87%</b><i class="g">a la primera</i></button>
-   <button class="k" data-go="clientes"><span>Incidencias de seguridad</span><b>6</b><i class="r">Bendix y Planta 2</i></button>
-   <button class="k" data-s="OT-0415"><span>Cobranza detenida</span><b>$41,300</b><i class="r">OT-0415 sin evidencia</i></button>
+
+R.hoy = () => {
+  const pend = SVC.filter(s => s.st.startsWith('Sin cobrar')).reduce((a, s) => a + s.amt, 0);
+  $('main').innerHTML = head('Buenos días', 'Lo que necesita tu atención hoy y cómo va el mes.') + `
+  <div class="grid g3">
+   <div class="card act"><span class="pill r" style="align-self:flex-start">Cobranza</span><div class="amt">${money(pend)} sin cobrar</div><p>OT-0415 en Bendix se terminó, pero falta la foto del etiquetado. Sin evidencia no se puede facturar.</p><div class="who">Responsable: Mario Soto</div><div class="row"><button class="btn red" data-msg="ms">Pedir la foto a Mario</button><button class="btn" data-ot="OT-0415">Ver servicio</button></div></div>
+   <div class="card act w"><span class="pill w" style="align-self:flex-start">Tienda</span><div class="amt">2 clientes se fueron</div><p>Ayer entre 12 y 13 h esperaron más de 8 minutos con una sola persona en mostrador.</p><div class="who">Sugerencia: mover el descanso de mediodía</div><div class="row"><a class="btn" href="#tienda">Ver la tienda</a></div></div>
+   <div class="card act b"><span class="pill n" style="align-self:flex-start">Equipo</span><div class="amt">Mario: 68% a la primera</div><p>3 retrabajos este mes y una foto de seguridad sin chaleco. El resto del equipo está arriba de 84%.</p><div class="who">Sugerencia: capacitación de etiquetado y alturas</div><div class="row"><button class="btn" data-t="ms">Ver desempeño</button></div></div>
   </div>
-  <div class="cols"><div>
-   <div class="box"><h2>Quién necesita atención</h2><p class="sub">Ordenado por puntaje. Toca a una persona para ver el detalle.</p>${at.map(prow).join('')}</div>
-   <div class="box"><h2>Servicios en campo ahora</h2><p class="sub">Toca un servicio para ver sus pasos</p>${SVC.map(svcRow).join('')}</div>
-  </div><div>
-   <div class="box"><h2>Actividad reciente</h2><p class="sub">Toca un evento para abrirlo</p><div class="feed">
-    <div data-s="OT-0420"><span class="t">11:42</span><span><span class="tag">CD Campo</span>OT-0420: la cerradura no pasó. Se activó la guía paso a paso para Mario.</span></div>
-    <div data-go="clientes"><span class="t">10:15</span><span><span class="tag">Vigía EPP</span>Bendix Línea 3: persona sin casco. Supervisor avisado.</span></div>
-    <div data-go="tienda"><span class="t">12:30</span><span><span class="tag">Tienda</span>Espera de 8 min en mostrador. 2 clientes se fueron.</span></div>
-    <div data-s="OT-0415"><span class="t">10:50</span><span><span class="tag">Cobranza</span>OT-0415 detenida: falta foto de etiquetado.</span></div>
-    <div data-p="dv"><span class="t">09:00</span><span><span class="tag">Ventas</span>3 cotizaciones sin seguimiento hace 7 días.</span></div>
-   </div></div>
-   <div class="box"><h2>Puntaje por área</h2><p class="sub">Toca un área para ver a su gente</p>${[['Campo', 87], ['Tienda', 81], ['Ventas', 88], ['Ingeniería', 72], ['Facturación', 84]].map(([a, v]) => `<div class="row" data-go="personas" data-area="${a}"><div style="flex:1"><span class="nm">${a}</span><div class="prog" style="margin-top:6px"><i style="width:${v}%;background:${v >= 85 ? 'var(--ok)' : v >= 75 ? 'var(--warn)' : 'var(--red2)'}"></i></div></div><b class="${pc(v)}" style="font:800 15px Montserrat">${v}%</b></div>`).join('')}</div>
-  </div></div>`;
-  bindRows();
+  <div class="grid g4 section">
+   <a class="card kpi" href="#servicios"><span>Ingresos del mes</span><b>${money(T.reduce((a, t) => a + t.rev, 0))}</b><small class="up">▲ 12% vs. noviembre</small></a>
+   <a class="card kpi" href="#tecnicos"><span>Servicios terminados</span><b>${T.reduce((a, t) => a + t.srv, 0)}</b><small class="up">▲ 8 vs. noviembre</small></a>
+   <a class="card kpi" href="#tecnicos"><span>Retrabajos</span><b>${T.reduce((a, t) => a + t.re, 0)}</b><small class="down">▲ 2 vs. noviembre</small></a>
+   <a class="card kpi" href="#clientes"><span>Incidencias de seguridad en clientes</span><b>${CLI.reduce((a, c) => a + c.inc, 0)}</b><small class="up">▼ 3 vs. semana pasada</small></a>
+  </div>
+  <div class="grid g2 section">
+   <div class="card"><div class="row" style="justify-content:space-between"><h2>Servicios abiertos</h2><a class="btn" href="#servicios">Ver todos</a></div>${svcTable(SVC.slice(0, 4))}</div>
+   <div class="card"><h2>Clientes en la tienda hoy</h2><p class="sub">Entradas por hora contra el promedio de los martes</p>${chart()}</div>
+  </div>`;
+  bind();
 };
-R.personas = () => {
-  const areas = ['Todas', ...new Set(P.map(p => p.a))]; const sel = window.AREA || 'Todas';
-  $('main').innerHTML = head('Desempeño', 'Personas') + `<div class="tabs">${areas.map(a => `<button class="${a === sel ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
-  <div class="box">${P.filter(p => sel === 'Todas' || p.a === sel).sort((a, b) => b.sc - a.sc).map(prow).join('')}</div>`;
-  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { window.AREA = b.dataset.a; R.personas(); });
-  bindRows();
-};
-R.atencion = () => {
-  $('main').innerHTML = head('Alertas', 'Quién necesita atención') + `<p style="color:var(--mut);margin-top:-6px">CEREBRO junta las fotos que no pasaron, las esperas en tienda, los retrasos y las incidencias de seguridad. No es para castigar: cada caso trae la capacitación sugerida.</p>` +
-  attention().map(p => `<div class="box">${prow(p)}
-   ${p.fails.map(f => `<div class="ev bad"><b>${f}</b></div>`).join('')}
-   <div class="who">${p.need.map(m => `<button data-as="${p.id}:${m}" class="${state.assigned[p.id + ':' + m] ? 'as' : ''}">${state.assigned[p.id + ':' + m] ? '✓ ' : '+ '}${MOD[m].n}</button>`).join('')}</div></div>`).join('');
-  bindAssign(); bindRows();
-};
-const svcRow = s => { const p = person(s.who); const col = s.st === 'En curso' ? 'g' : 'r'; return `<div class="svc" data-s="${s.id}"><div><b>${s.id} · ${s.cl}</b><small style="display:block;color:var(--mut)">${s.t} · ${p.n}</small></div><span class="pill ${col}">${s.st}</span><div class="prog"><i style="width:${s.pr}%;background:${col === 'g' ? 'var(--ok)' : 'var(--red2)'}"></i></div></div>`; };
-R.campo = () => {
-  const tech = P.filter(p => p.a === 'Campo');
-  $('main').innerHTML = head('CD Campo + cámaras', 'Técnicos en campo') + `<div class="cols"><div>
-   <div class="box"><h2>Servicios de hoy</h2><p class="sub">Cada paso llega con su foto revisada por IA</p>${SVC.map(svcRow).join('')}</div>
-   <div class="box"><h2>Evidencia: así se ve una foto que no pasa</h2><p class="sub">La app se lo marca al técnico antes de irse del sitio</p>${rackSvg()}</div>
-  </div><div>
-   <div class="box"><h2>Técnicos</h2><p class="sub">Puntaje del mes</p>${tech.map(prow).join('')}</div>
-   <div class="box"><h2>Cómo se capacita en campo</h2><p class="sub">Sin sacar al técnico de su ruta</p>
-    <div class="ev"><b>1 · La IA revisa la foto del paso</b>Si no se ve lo que debe verse, el paso no se cierra.</div>
-    <div class="ev mid"><b>2 · Guía en el momento</b>La app le enseña el ejemplo correcto y la lista para corregir.</div>
-    <div class="ev"><b>3 · Repite la foto</b>Si pasa, sigue. Si falla dos veces, se asigna el módulo de capacitación.</div>
-    <div class="ev"><b>4 · CEREBRO lo registra</b>Para medir si mejora con el tiempo.</div>
-    <a class="btn red" href="../campo/" style="margin-top:8px">Abrir CD Campo</a></div>
-  </div></div>`;
-  bindRows();
-};
-R.tienda = () => {
-  const mx = Math.max(...HOURS.map(h => h[1]));
-  $('main').innerHTML = head('Cámaras de la sucursal', 'Tienda · Hidalgo 1015') + `<div class="kpis">
-   <div class="k"><span>Clientes hoy</span><b>110</b><i class="g">+8% vs. martes pasado</i></div>
-   <div class="k"><span>Espera promedio</span><b>3:20</b><i class="y">8 min a las 12:00</i></div>
-   <div class="k"><span>Se fueron sin atención</span><b>5</b><i class="r">todos entre 12 y 13 h</i></div>
-   <div class="k"><span>Zona más visitada</span><b style="font-size:17px">Kits CCTV</b><i class="g">6 de cada 10</i></div></div>
-  <div class="cols"><div class="box"><h2>Clientes por hora</h2><p class="sub">Toca una barra para ver qué pasó en esa hora</p>
-   <div class="bars">${HOURS.map(([h, v], i) => `<button data-h="${i}" class="${v === mx ? 'pk' : ''}" style="height:${v / mx * 100}%" aria-label="${h}:00, ${v} clientes"><em>${v}</em><span>${h}</span></button>`).join('')}</div>
-   <div class="detail" id="hd">Toca una hora.</div></div>
-   <div class="box"><h2>Zonas de la tienda</h2><p class="sub">Más rojo = más visitas. Toca una zona.</p>
-    <div class="zones">${ZONES.map((z, i) => `<button class="zone" data-z="${i}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;background:rgba(227,38,47,${0.15 + z.v / 140})">${z.n}</button>`).join('')}<div style="position:absolute;bottom:6px;left:42%;background:var(--ok);color:#06281a;font:700 11px Montserrat;padding:2px 8px;border-radius:4px">Entrada</div></div>
-    <div class="detail" id="zd">Toca una zona.</div>
-    <div class="row" data-p="rg" style="margin-top:10px"><div class="av">RG</div><div><span class="nm">Raúl Garza · mostrador</span><small>Ver desempeño y capacitación</small></div></div></div></div>`;
-  const att = { 12: 'Raúl solo en mostrador; 5 clientes esperaron más de 8 min y 2 se fueron.', 16: 'Hora pico. Dos personas en mostrador; espera de 2 min.' };
-  document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-h]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); const [h, v] = HOURS[b.dataset.h]; $('hd').innerHTML = `<b>${h}:00 – ${+h + 1}:00 · ${v} clientes.</b> ${att[h] || 'Atención normal; espera menor a 4 min.'}`; });
-  document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const z = ZONES[b.dataset.z]; $('zd').innerHTML = `<b>${z.n}:</b> ${z.d}`; });
-  bindRows();
-};
-R.clientes = () => {
-  $('main').innerHTML = head('Vigía EPP · maquiladoras', 'Seguridad en clientes') + `<div class="box"><h2>Áreas vigiladas</h2><p class="sub">Toca un área para ver el detalle</p>${EPP.map((e, i) => `<div class="row" data-e="${i}"><div class="av" style="background:${e.inc ? 'var(--red)' : 'var(--ok)'}">${e.inc}</div><div><span class="nm">${e.a}</span><small>${e.inc} incidencias esta semana</small></div><div class="sc"><b class="${pc(e.pct)}">${e.pct}%</b><small>cumplimiento</small></div></div>`).join('')}<div class="detail" id="ed">Toca un área.</div></div>
-  <div class="box"><h2>Reporte mensual para el cliente</h2><p class="sub">Compu-Digital lo entrega a Seguridad e Higiene de cada planta</p><button class="btn blue" onclick="toast('El reporte de diciembre se generará con las incidencias del mes')">Generar reporte de Bendix</button> <a class="btn" href="https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/epp/" target="_blank" rel="noopener">Abrir Vigía EPP</a></div>`;
-  document.querySelectorAll('[data-e]').forEach(r => r.onclick = () => { const e = EPP[r.dataset.e]; $('ed').innerHTML = `<b>${e.a}:</b> ${e.d}`; });
-};
-R.capacitacion = () => {
-  $('main').innerHTML = head('Mejora continua', 'Capacitación') + `<p style="color:var(--mut);margin-top:-6px">Cada módulo muestra a quién se le recomienda según lo que CEREBRO detectó. Toca un nombre para asignarlo; en campo, CD Campo lo guía la próxima vez que haga ese paso.</p>` +
-  Object.entries(MOD).map(([k, m]) => { const who = P.filter(p => p.need.includes(k)); return `<div class="mod"><span class="chip ${m.where === 'En campo' ? '' : 'blue'}">${m.where}</span><h3 style="margin-top:6px">${m.n}</h3><p>${m.d}</p><div class="who">${who.length ? who.map(p => `<button data-as="${p.id}:${k}" class="${state.assigned[p.id + ':' + k] ? 'as' : ''}">${state.assigned[p.id + ':' + k] ? '✓ ' : '+ '}${p.n}</button>`).join('') : '<small style="color:var(--mut)">Nadie lo necesita ahora</small>'}</div></div>`; }).join('');
-  bindAssign();
-};
-function bindAssign() {
-  document.querySelectorAll('[data-as]').forEach(b => b.onclick = e => {
-    e.stopPropagation(); const k = b.dataset.as, [pid, m] = k.split(':'), p = person(pid);
-    state.assigned[k] = !state.assigned[k]; save();
-    toast(state.assigned[k] ? `Asignado a ${p.n}: «${MOD[m].n}». ${MOD[m].where === 'En campo' ? 'CD Campo lo guiará en el siguiente servicio.' : 'Se le avisará por WhatsApp.'}` : 'Asignación quitada');
-    (R[(location.hash || '#resumen').slice(1)] || R.resumen)(); if ($('drawer').classList.contains('on')) openPerson(pid);
-  });
+function techTable(rows) {
+  const cols = [['n', 'Técnico'], ['srv', 'Servicios', 1], ['rev', 'Ingresos', 1], ['first', 'Fotos a la primera', 1], ['re', 'Retrabajos', 1], ['safe', 'Seguridad', 1], ['csat', 'Cliente', 1]];
+  const s = window.SORT || { k: 'rev', asc: false };
+  rows = [...rows].sort((a, b) => (a[s.k] > b[s.k] ? 1 : -1) * (s.asc ? 1 : -1));
+  const tot = { srv: rows.reduce((a, t) => a + t.srv, 0), rev: rows.reduce((a, t) => a + t.rev, 0), first: Math.round(rows.reduce((a, t) => a + t.first, 0) / rows.length), re: rows.reduce((a, t) => a + t.re, 0), safe: Math.round(rows.reduce((a, t) => a + t.safe, 0) / rows.length), csat: (rows.reduce((a, t) => a + t.csat, 0) / rows.length).toFixed(1) };
+  return `<div style="overflow:auto"><table><thead><tr>${cols.map(([k, n, num]) => `<th data-sort="${k}" class="${num ? 'num' : ''} ${s.k === k ? 's' + (s.asc ? ' asc' : '') : ''}">${n}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map(t => `<tr data-t="${t.id}"><td><span class="av">${ini(t.n)}</span>${t.n} <span class="sub" style="display:inline">· ${t.u}</span></td><td class="num">${t.srv}</td><td class="num">${money(t.rev)}</td><td class="num"><span class="pill ${t.first >= 85 ? 'ok' : t.first >= 75 ? 'w' : 'r'}">${t.first}%</span></td><td class="num">${t.re ? `<span class="pill ${t.re > 2 ? 'r' : 'w'}">${t.re}</span>` : '0'}</td><td class="num">${t.safe}%</td><td class="num">${t.csat}</td></tr>`).join('')}
+   </tbody><tfoot><tr><td>Equipo</td><td class="num">${tot.srv}</td><td class="num">${money(tot.rev)}</td><td class="num">${tot.first}%</td><td class="num">${tot.re}</td><td class="num">${tot.safe}%</td><td class="num">${tot.csat}</td></tr></tfoot></table></div>`;
 }
-// ── detalle ─────────────────────────────────────────────────
-function drawer(html) { $('drawer').innerHTML = `<button class="btn ghost close" onclick="closeD()">✕</button>` + html; $('drawer').classList.add('on'); $('shade').classList.add('on'); }
+R.tecnicos = () => {
+  $('main').innerHTML = head('Técnicos', 'Desempeño del mes con la evidencia de CD Campo. Toca una columna para ordenar o a un técnico para ver su detalle.') + `
+  <div class="card">${techTable(T)}</div>
+  <div class="grid g3 section">
+   <div class="card"><h2>Fotos a la primera</h2><p class="sub">Porcentaje de fotos que la IA aprobó sin repetir. Mide la calidad del trabajo.</p></div>
+   <div class="card"><h2>Retrabajos</h2><p class="sub">Visitas de regreso al mismo sitio por algo que quedó mal. Cada una cuesta tiempo y combustible.</p></div>
+   <div class="card"><h2>Seguridad</h2><p class="sub">Fotos de seguridad con casco y chaleco antes de empezar.</p></div>
+  </div>`;
+  bind();
+};
+function svcTable(rows) {
+  return `<div style="overflow:auto"><table><thead><tr><th>Orden</th><th>Cliente</th><th>Técnico</th><th>Avance</th><th>Estado</th><th class="num">Monto</th></tr></thead><tbody>
+  ${rows.map(s => { const c = s.st.startsWith('Sin cobrar') || s.st.includes('rechazada') ? 'r' : s.st === 'Programado' ? 'n' : 'ok'; return `<tr data-ot="${s.ot}"><td><b>${s.ot}</b><div class="sub">${s.t}</div></td><td>${s.cl}</td><td>${tech(s.who).n}</td><td><div class="meter"><i style="width:${s.p / s.n * 100}%;${c === 'r' ? 'background:var(--red)' : ''}"></i></div><div class="sub">${s.p} de ${s.n} pasos</div></td><td><span class="pill ${c}">${s.st}</span></td><td class="num">${money(s.amt)}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+R.servicios = () => {
+  $('main').innerHTML = head('Servicios', 'Instalaciones en curso y por cobrar. Toca un servicio para ver sus pasos.') + `<div class="card">${svcTable(SVC)}</div>`;
+  bind();
+};
+function chart(sel) {
+  const mx = Math.max(...HOURS.map(h => Math.max(h[1], h[2])));
+  return `<div class="chart">${HOURS.map(([h, v, a], i) => `<button data-h="${i}" class="${sel === i ? 'sel' : ''}" aria-label="${h}:00, ${v} clientes"><div class="bar" style="height:${v / mx * 100}%"></div><div class="avg" style="bottom:${a / mx * 100}%"></div><span>${h}</span></button>`).join('')}</div><div class="legend"><span><i></i>Hoy</span><span><i class="d"></i>Promedio de los martes</span></div>`;
+}
+R.tienda = (sel) => {
+  $('main').innerHTML = head('Tienda · Hidalgo 1015', 'Con las cámaras de la sucursal: cuántos entran, cuánto esperan y cuántos compran.') + `
+  <div class="grid g4">
+   <div class="card kpi"><span>Entradas hoy</span><b>110</b><small class="up">▲ 8% vs. martes promedio</small></div>
+   <div class="card kpi"><span>Espera promedio en mostrador</span><b>3:20 min</b><small class="down">8 min a las 12 h</small></div>
+   <div class="card kpi"><span>Compraron</span><b>64%</b><small class="neu">70 de 110 · con el punto de venta</small></div>
+   <div class="card kpi"><span>Se fueron sin atención</span><b>5</b><small class="down">todos entre 12 y 13 h</small></div>
+  </div>
+  <div class="grid g2 section">
+   <div class="card"><h2>Entradas por hora</h2><p class="sub">Toca una hora para ver qué pasó</p>${chart(sel)}<div class="note">${sel != null ? hourNote(sel) : 'Toca una barra.'}</div></div>
+   <div class="card"><h2>Zonas más visitadas</h2><p class="sub">Personas que se detuvieron más de 30 segundos</p>
+    ${[['Mostrador', 100], ['Kits de cámaras', 66], ['Accesorios y cables', 41], ['Redes', 22]].map(([z, v]) => `<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>${z}</b><span>${v}%</span></div><div class="meter"><i style="width:${v}%;background:var(--blue)"></i></div></div>`).join('')}
+    <div class="note">Sugerencia: los kits de cámaras atraen a 6 de cada 10 clientes; ponerles precios visibles.</div></div>
+  </div>`;
+  bind();
+};
+const hourNote = i => { const [h, v, a] = HOURS[i]; return `<b>${h}:00 a ${+h + 1}:00 · ${v} entradas</b> (promedio ${a}). ${HOUR_NOTE[h] || 'Atención normal; espera menor a 4 min.'}`; };
+R.clientes = () => {
+  $('main').innerHTML = head('Clientes', 'Seguridad en las plantas donde Compu Digital tiene Vigía EPP.') + `<div class="card"><div style="overflow:auto"><table><thead><tr><th>Cliente</th><th>Área</th><th class="num">Cámaras</th><th class="num">Incidencias (semana)</th><th>Cumplimiento</th></tr></thead><tbody>
+  ${CLI.map((c, i) => `<tr data-c="${i}"><td><b>${c.c}</b></td><td>${c.a}</td><td class="num">${c.cams}</td><td class="num">${c.inc ? `<span class="pill r">${c.inc}</span>` : '0'}</td><td><div class="row"><div class="meter" style="flex:1"><i style="width:${c.comp}%"></i></div><b>${c.comp}%</b></div></td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="grid g2 section"><div class="card"><h2>Reporte mensual</h2><p class="sub">Para el área de Seguridad e Higiene de cada planta, con fotos y cumplimiento por área.</p><div class="row" style="margin-top:10px"><button class="btn red" data-toast="El reporte de diciembre de Bendix se genera con las incidencias del mes">Generar reporte de Bendix</button></div></div>
+  <div class="card"><h2>Vigía EPP</h2><p class="sub">La aplicación que cuenta casco y chaleco en planta.</p><div class="row" style="margin-top:10px"><a class="btn" href="https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/epp/" target="_blank" rel="noopener">Abrir Vigía EPP</a></div></div></div>`;
+  bind();
+};
+function drawer(h) { $('drawer').innerHTML = `<button class="btn x" onclick="closeD()">Cerrar</button>` + h; $('drawer').classList.add('on'); $('shade').classList.add('on'); bind(); }
 function closeD() { $('drawer').classList.remove('on'); $('shade').classList.remove('on'); }
 $('shade').onclick = closeD;
-function openPerson(id) {
-  const p = person(id);
-  drawer(`<span class="chip">${p.a}</span><div style="display:flex;gap:12px;align-items:center;margin-top:10px"><div class="av" style="width:56px;height:56px;font-size:18px;background:${p.c}">${ini(p.n)}</div><div><h2>${p.n}</h2><small style="color:var(--mut)">${p.r} · ${p.u}</small></div><b class="${pc(p.sc)}" style="margin-left:auto;font:800 26px Montserrat">${p.sc}%</b></div>
-   <div class="mgrid">${p.m.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-   <h3 style="font-size:15px">Evidencia reciente</h3>${p.ev.map(([c, t, d]) => `<div class="ev ${c === 'bad' ? 'bad' : c === 'mid' ? 'mid' : ''}"><b>${t}</b>${d}</div>`).join('')}
-   ${p.id === 'ms' ? `<p style="color:var(--mut);font-size:13px;margin:10px 0 0">Foto que no pasó (OT-0415):</p>${rackSvg()}` : ''}
-   <h3 style="font-size:15px;margin-top:16px">Capacitación sugerida</h3>${p.need.length ? `<div class="who">${p.need.map(m => `<button data-as="${p.id}:${m}" class="${state.assigned[p.id + ':' + m] ? 'as' : ''}">${state.assigned[p.id + ':' + m] ? '✓ ' : '+ '}${MOD[m].n}</button>`).join('')}</div>` : '<p style="color:var(--mut)">Va muy bien. Candidato a capacitar a otros.</p>'}
-   <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn blue" onclick="toast('Mensaje preparado para ${p.n} por WhatsApp')">Enviar mensaje</button>${p.a === 'Campo' ? '<a class="btn" href="../campo/">Ver en CD Campo</a>' : ''}</div>`);
-  bindAssign();
+function openTech(id) {
+  const t = tech(id), tr = TRAIN[id] || [];
+  drawer(`<span class="pill n">Técnico · ${t.u}</span><h2><span class="av">${ini(t.n)}</span>${t.n}</h2>
+   <div class="kv"><div><span>Servicios del mes</span><b>${t.srv}</b></div><div><span>Ingresos</span><b>${money(t.rev)}</b></div><div><span>Fotos a la primera</span><b>${t.first}%</b></div><div><span>Retrabajos</span><b>${t.re}</b></div><div><span>Seguridad</span><b>${t.safe}%</b></div><div><span>Horas por servicio</span><b>${t.hrs}</b></div></div>
+   <h3 style="font-size:15px">Evidencia reciente</h3>${(EVID[id] || []).map(([c, a, b]) => `<div class="ev ${c === 'ok' ? '' : c}"><b>${a}</b><div>${b}</div></div>`).join('')}
+   <h3 style="font-size:15px;margin-top:16px">Capacitación</h3>${tr.length ? tr.map(m => `<div class="row" style="justify-content:space-between;margin:8px 0"><span>${m}</span><button class="btn ${assigned[id + m] ? '' : 'red'}" data-as="${id}|${m}">${assigned[id + m] ? 'Asignada ✓' : 'Asignar'}</button></div>`).join('') + '<p class="sub">CD Campo le muestra la guía en el siguiente servicio con ese paso.</p>' : '<p class="sub">Va muy bien. Puede apoyar en capacitar a otros.</p>'}
+   <div class="row" style="margin-top:16px"><button class="btn" data-msg="${id}">Enviar mensaje por WhatsApp</button></div>`);
 }
-function openSvc(id) {
-  const s = SVC.find(x => x.id === id), p = person(s.who);
-  drawer(`<span class="chip">${s.st}</span><h2>${s.id} · ${s.cl}</h2><p style="color:var(--mut);margin:0">${s.t} · técnico: <a href="#" style="color:var(--blue2)" onclick="openPerson('${p.id}');return false">${p.n}</a></p>
-   <div class="prog" style="margin:12px 0"><i style="width:${s.pr}%"></i></div>
-   ${s.steps.map(t => `<div class="ev ${t.includes('✗') ? 'bad' : t.includes('curso') ? 'mid' : ''}">${t}</div>`).join('')}
-   ${s.steps.some(t => t.includes('✗')) ? `<p style="color:var(--mut);font-size:13px">Lo que vio la IA:</p>${rackSvg()}<button class="btn red" style="margin-top:10px" onclick="toast('Aviso enviado a ${p.n}: corregir antes de salir del sitio')">Avisar al técnico</button>` : ''}`);
+function openSvc(ot) {
+  const s = SVC.find(x => x.ot === ot), t = tech(s.who);
+  const steps = { 'OT-0415': ['Seguridad ✓', 'Lector ✓', 'Cerradura ✓', 'Fuente y respaldo ✓', 'Etiquetado ✗ falta foto', 'Entrega ✓ firmada'], 'OT-0420': ['Seguridad ✓', 'Lector ✓', 'Cerradura ✗ la foto no muestra la cerradura alineada', 'Fuente y respaldo', 'Prueba de apertura', 'Entrega'] }[ot] || Array.from({ length: s.n }, (_, i) => (i < s.p ? 'Paso ' + (i + 1) + ' ✓' : 'Paso ' + (i + 1)));
+  drawer(`<span class="pill ${s.st.startsWith('Sin') || s.st.includes('rechazada') ? 'r' : 'ok'}">${s.st}</span><h2>${s.ot} · ${s.cl}</h2><p class="sub">${s.t} · ${money(s.amt)}</p>
+   <p>Técnico: <a href="#" data-t="${t.id}" style="color:var(--blue)">${t.n}</a></p>
+   ${steps.map(x => `<div class="ev ${x.includes('✗') ? 'r' : x.includes('✓') ? '' : 'w'}">${x}</div>`).join('')}
+   ${steps.some(x => x.includes('✗')) ? `<div class="row" style="margin-top:12px"><button class="btn red" data-msg="${t.id}">Pedir corrección a ${t.n.split(' ')[0]}</button></div>` : ''}`);
 }
-function rackSvg() {
-  let s = '<svg viewBox="0 0 400 220" class="shot" style="background:#1c2226"><rect x="20" y="10" width="200" height="200" rx="6" fill="#2a3237"/>';
-  for (let r = 0; r < 4; r++) { s += `<rect x="30" y="${20 + r * 44}" width="180" height="30" rx="3" fill="#46525a"/>`; for (let i = 0; i < 10; i++) s += `<rect x="${38 + i * 17}" y="${30 + r * 44}" width="10" height="9" fill="#111"/>`; }
-  const c = ['#3D8BE0', '#F2C230', '#E3262F', '#2BB673', '#ddd']; let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 18; i++) { const x = 43 + (i % 10) * 17, y = 35 + Math.floor(i / 5) * 44; s += `<path d="M${x} ${y} C ${x + rnd() * 120 - 60} ${y + 80}, ${rnd() * 220} ${150 + rnd() * 40}, ${30 + rnd() * 180} 215" stroke="${c[i % 5]}" stroke-width="3" fill="none"/>`; }
-  s += '<rect x="25" y="90" width="195" height="120" fill="none" stroke="#E3262F" stroke-width="4"/><rect x="25" y="70" width="170" height="20" fill="#E3262F"/><text x="31" y="85" font-size="12" font-weight="700" fill="#fff" font-family="Montserrat">CABLE SUELTO · SIN ETIQUETA</text>';
-  s += '<text x="240" y="40" font-size="14" font-weight="700" fill="#ff7b74" font-family="Montserrat">✗ No pasa</text><text x="240" y="64" font-size="12" fill="#ddd" font-family="Montserrat">Cables fuera</text><text x="240" y="80" font-size="12" fill="#ddd" font-family="Montserrat">de organizador</text><text x="240" y="106" font-size="12" fill="#ddd" font-family="Montserrat">Sin etiquetas</text><text x="240" y="122" font-size="12" fill="#ddd" font-family="Montserrat">en puertos</text><text x="240" y="160" font-size="12" fill="#F2A33A" font-family="Montserrat">→ Guía de</text><text x="240" y="176" font-size="12" fill="#F2A33A" font-family="Montserrat">etiquetado activada</text></svg>';
-  return s;
+function bind() {
+  document.querySelectorAll('[data-t]').forEach(e => e.onclick = ev => { ev.preventDefault(); openTech(e.dataset.t); });
+  document.querySelectorAll('[data-ot]').forEach(e => e.onclick = () => openSvc(e.dataset.ot));
+  document.querySelectorAll('[data-msg]').forEach(e => e.onclick = ev => { ev.stopPropagation(); toast(`Mensaje por WhatsApp listo para ${tech(e.dataset.msg).n}`); });
+  document.querySelectorAll('[data-toast]').forEach(e => e.onclick = () => toast(e.dataset.toast));
+  document.querySelectorAll('[data-h]').forEach(e => e.onclick = () => { const i = +e.dataset.h; if ((location.hash || '#hoy') === '#tienda') R.tienda(i); else { location.hash = 'tienda'; setTimeout(() => R.tienda(i), 0); } });
+  document.querySelectorAll('[data-c]').forEach(e => e.onclick = () => { const c = CLI[e.dataset.c]; drawer(`<span class="pill n">${c.c}</span><h2>${c.a}</h2><div class="kv"><div><span>Incidencias</span><b>${c.inc}</b></div><div><span>Cumplimiento</span><b>${c.comp}%</b></div></div><p>${c.d}</p>`); });
+  document.querySelectorAll('[data-sort]').forEach(e => e.onclick = () => { const k = e.dataset.sort, s = window.SORT || { k: 'rev', asc: false }; window.SORT = { k, asc: s.k === k ? !s.asc : k === 'n' }; R.tecnicos(); });
+  document.querySelectorAll('[data-as]').forEach(e => e.onclick = () => { const [id, m] = e.dataset.as.split('|'); assigned[id + m] = !assigned[id + m]; saveA(); toast(assigned[id + m] ? `Asignada a ${tech(id).n}: ${m}` : 'Asignación quitada'); openTech(id); });
 }
 nav();
 </script>

@@ -1,6 +1,6 @@
 // CD Campo — service worker: guarda la app y los modelos para abrir rápido y sin volver a descargar.
-const VERSION = 'cdcampo-v1';
-const SHELL = ['./', './index.html', './campo.js', './campo.css', './servicios.js', './base.css', '../assets/brand.css', '../assets/logo.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+const VERSION = 'cdcampo-v2';
+const SHELL = ['./', './index.html', './campo.js', './campo.css', './servicios.js', './base.css', '../assets/logo.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/planta/rfdetr.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

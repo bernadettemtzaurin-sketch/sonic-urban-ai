@@ -39,7 +39,7 @@ const OWL_MIN = 0.12;
 let job = null, open = 0;
 function show(v) { for (const k of ['vHome', 'vJob', 'vReport']) $(k).hidden = k !== v; $('home').hidden = v === 'vHome'; scrollTo(0, 0); }
 $('home').onclick = () => { renderHome(); show('vHome'); };
-$('nSvc').innerHTML = Object.entries(SERVICIOS).map(([k, s]) => `<option value="${k}">${s.icon} ${esc(s.name)}</option>`).join('');
+$('nSvc').innerHTML = Object.entries(SERVICIOS).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
 $('nTech').value = prefs.tech || '';
 $('nGo').onclick = async () => {
   const tech = $('nTech').value.trim(), client = $('nClient').value.trim();
@@ -71,7 +71,7 @@ const save = () => putJob(job);
 
 function renderJob() {
   const S = SERVICIOS[job.svc], p = progress(job);
-  $('jTitle').textContent = `${S.icon} ${S.name} · ${job.client}`;
+  $('jTitle').textContent = `${S.name} · ${job.client}`;
   $('jMeta').textContent = `${job.order || 'Sin orden'} · Técnico: ${job.tech} · inicio ${fmt(job.started)}`;
   $('jBar').style.width = (p.done / p.total * 100) + '%';
   $('jProg').textContent = `${p.done} de ${p.total} pasos completos`;

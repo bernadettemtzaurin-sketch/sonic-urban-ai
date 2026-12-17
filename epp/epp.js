@@ -201,7 +201,7 @@ function snapshot(box, w, h) {
 }
 const fmt = d => new Date(d).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' });
 function waText(ev) {
-  return `⚠️ Vigía EPP · ${ev.area || 'Área sin nombre'}\nPersona #${ev.person} sin ${ev.missing.join(' y ')}\n${fmt(ev.at)}${cfg.supName ? `\nPara: ${cfg.supName}` : ''}`;
+  return `⚠️ Digi-C · ${ev.area || 'Área sin nombre'}\nPersona #${ev.person} sin ${ev.missing.join(' y ')}\n${fmt(ev.at)}${cfg.supName ? `\nPara: ${cfg.supName}` : ''}`;
 }
 const waLink = ev => {
   const n = (cfg.supPhone || '').replace(/\D/g, '');
@@ -218,7 +218,7 @@ function incident(p, missing, w, h) {
   if (cfg.sound) { beep(); navigator.vibrate?.([200, 100, 200]); }
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
-      const n = new Notification('Vigía EPP · incidencia', { body: `Persona #${p.id} sin ${missing.join(' y ')} — ${ev.area || ''}`, icon: 'icon-192.png', tag: ev.id });
+      const n = new Notification('Digi-C · incidencia', { body: `Persona #${p.id} sin ${missing.join(' y ')} — ${ev.area || ''}`, icon: 'icon-192.png', tag: ev.id });
       n.onclick = () => { window.focus(); window.open(waLink(ev), '_blank'); };
     } catch {}
   }

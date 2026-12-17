@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Crear acceso · Visor</title>
+<style>
+body{margin:0;background:#F5F6F8;color:#14213D;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:28px 18px}
+h1{font-size:26px;margin:0 0 4px}p{color:#5E6B80;margin:0 0 18px}
+form{background:#fff;border:1px solid #DDE1E7;border-radius:16px;padding:18px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input[type=text],input[type=password],input[type=number]{border:1.5px solid #DDE1E7;border-radius:10px;padding:10px 12px;font:inherit}
+.ch{display:grid;gap:6px;font-weight:500}.ch label{display:flex;gap:8px;align-items:center;font-weight:500}
+button,.b{border:0;background:#14213D;color:#fff;border-radius:10px;padding:12px 16px;font:600 16px inherit;cursor:pointer;text-decoration:none;text-align:center}
+#out{margin-top:16px;background:#fff;border:1px solid #DDE1E7;border-radius:16px;padding:16px;display:grid;gap:10px}
+#link{word-break:break-all;font-size:13px;background:#F5F6F8;padding:10px;border-radius:8px}
+.err{color:#C1121F;font-weight:600}
+</style></head><body><div class="w">
+<h1>Crear acceso al visor</h1>
+<p>Genera un link personal con fecha de vencimiento. La marca de agua lleva el nombre que escribas.</p>
+<form id="f">
+  <label>Tu clave de administradora<input type="password" id="clave" required autocomplete="current-password"></label>
+  <label>Nombre de quien lo va a ver<input type="text" id="nombre" required placeholder="Emerson"></label>
+  <label>Días que funciona<input type="number" id="dias" min="1" max="365" value="7"></label>
+  <div class="ch"><b style="font-size:14px">Qué puede ver</b>
+    <label><input type="checkbox" value="digi-c" checked> Modelo para Bendix · Digi-C</label>
+    <label><input type="checkbox" value="cerebro" checked> Modelo para la tienda · CEREBRO</label>
+    <label><input type="checkbox" value="campo" checked> Modelo para instaladores · CD Campo</label>
+  </div>
+  <button>Crear link</button>
+  <div class="err" id="err" hidden></div>
+</form>
+<div id="out" hidden>
+  <b id="who"></b>
+  <div id="link"></div>
+  <button id="copy" type="button">Copiar link</button>
+  <a id="wa" class="b" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+</div>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); $('err').hidden = true;
+  const apps = [...document.querySelectorAll('.ch input:checked')].map((x) => x.value);
+  const r = await fetch('/api/visor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clave: $('clave').value, nombre: $('nombre').value.trim(), dias: +$('dias').value, apps }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('err').textContent = d.error || 'No se pudo crear'; $('err').hidden = false; return; }
+  $('who').textContent = `Link para ${$('nombre').value.trim()} · vence en ${$('dias').value} días`;
+  $('link').textContent = d.link; $('out').hidden = false;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Hola ${$('nombre').value.trim()}, aquí puedes ver los modelos de Compu Digital (link personal, vence en ${$('dias').value} días):\n${d.link}`);
+};
+$('copy').onclick = async () => { await navigator.clipboard.writeText($('link').textContent); $('copy').textContent = 'Copiado ✓'; };
+</script>
+</body></html>

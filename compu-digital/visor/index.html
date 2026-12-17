@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/visor/icon-192.png">
+<link rel="apple-touch-icon" href="/visor/icon-192.png">
+<title>Visor · Compu Digital</title>
+<style>
+:root{--bg:#F5F6F8;--card:#fff;--line:#DDE1E7;--txt:#14213D;--mut:#5E6B80;--acc:#C1121F;--f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.45 var(--f)}
+[hidden]{display:none!important}
+header{position:fixed;top:0;left:0;right:0;height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 14px;z-index:5}
+.cd-logo{height:30px;width:auto;display:block}.cd-logo svg{height:30px;width:auto;display:block}
+header .t{font-weight:700;font-size:15px;color:var(--mut);border-left:1px solid var(--line);padding-left:12px}
+header .sp{flex:1}
+.who{font-size:13px;font-weight:600;background:#EEF1F5;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.back{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 15px var(--f);cursor:pointer}
+main{padding:80px 18px 30px;max-width:900px;margin:0 auto}
+h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 20px}
+.apps{display:grid;gap:12px}
+.app{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.app:hover{border-color:var(--txt)}
+.app img{width:96px;height:72px;object-fit:cover;border-radius:10px;background:#EEF1F5;pointer-events:none}
+.app b{display:block;font-size:17px}.app span{color:var(--mut);font-size:14px}
+.app i{font-style:normal;font-weight:700;color:var(--acc);font-size:22px}
+@media(max-width:480px){.app{grid-template-columns:72px 1fr auto}.app img{width:72px;height:56px}}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+#frameWrap{position:fixed;top:60px;left:0;right:0;bottom:0;background:#fff;z-index:3}
+#frame{border:0;width:100%;height:100%;display:block}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:20;background-repeat:repeat;opacity:.14}
+.lock{position:fixed;inset:0;background:#fff;z-index:40;display:grid;place-items:center;padding:24px;text-align:center}
+.lock h2{margin:0 0 8px;font-size:24px}.lock p{color:var(--mut);max-width:42ch;margin:0 auto}
+#shield{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:30;display:grid;place-items:center;text-align:center;padding:24px}
+@media print{body *{display:none!important}body:after{content:"Contenido protegido";display:block!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="cd-logo"></div><span class="t">Visor</span><span class="sp"></span>
+  <span class="who" id="who" hidden></span>
+  <button class="back" id="back" hidden>← Volver</button>
+</header>
+
+<main id="home" hidden>
+  <h1 id="hola">Hola</h1>
+  <p class="lead">Aquí puedes abrir los modelos. Para la cámara, ábrelo en tu celular.</p>
+  <div class="apps" id="apps"></div>
+  <p class="note" id="vence"></p>
+</main>
+
+<div id="frameWrap" hidden><iframe id="frame" title="Modelo" allow="camera; fullscreen; clipboard-write" referrerpolicy="same-origin"></iframe></div>
+<div id="wm"></div>
+
+<div class="lock" id="lock" hidden><div><h2 id="lockT">Este acceso ya no está disponible</h2><p id="lockP">El link venció o no es válido. Pide uno nuevo a BeClectic.</p></div></div>
+<div id="shield" hidden><div><h2>Contenido protegido</h2><p style="color:var(--mut)">Cierra las herramientas de desarrollador para seguir viendo.</p></div></div>
+
+<script src="/assets/logo.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const IMG = { 'digi-c': '/visor/img/digi-c.jpg', cerebro: '/visor/img/cerebro.jpg', campo: '/visor/img/campo.jpg' };
+const DESC = { 'digi-c': 'Casco, chaleco y el modo general', cerebro: 'Clientes, espera y desempeño', campo: 'Pasos guiados y foto revisada' };
+let S = null, ticker = null;
+
+function lock(t, p) { $('lockT').textContent = t; $('lockP').textContent = p; $('lock').hidden = false; $('frame').src = 'about:blank'; $('frameWrap').hidden = true; $('home').hidden = true; clearInterval(ticker); }
+function left() {
+  const ms = S.vence - Date.now(); if (ms <= 0) return null;
+  const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+}
+function watermark() {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 220;
+  const x = c.getContext('2d'); x.translate(180, 110); x.rotate(-0.42);
+  x.fillStyle = '#14213D'; x.textAlign = 'center';
+  x.font = '600 17px sans-serif'; x.fillText(`${S.nombre} · Confidencial`, 0, -6);
+  x.font = '500 13px sans-serif'; x.fillText(new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · Compu Digital', 0, 14);
+  $('wm').style.backgroundImage = `url(${c.toDataURL()})`;
+}
+function route() {
+  const app = location.hash.slice(1);
+  const ok = S.apps.find((a) => a.id === app);
+  if (ok) {
+    $('home').hidden = true; $('frameWrap').hidden = false; $('back').hidden = false;
+    if (!$('frame').src.includes('/' + app + '/')) $('frame').src = '/' + app + '/';
+  } else {
+    $('frameWrap').hidden = true; $('frame').src = 'about:blank'; $('home').hidden = false; $('back').hidden = true;
+  }
+}
+// bloqueos dentro de cualquier documento (el visor y la app que se abre)
+function guard(doc) {
+  const stop = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
+  doc.addEventListener('contextmenu', stop, true);
+  doc.addEventListener('dragstart', stop, true);
+  doc.addEventListener('copy', stop, true);
+  doc.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase(), m = e.ctrlKey || e.metaKey;
+    if (k === 'f12' || (m && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) || (m && e.altKey && ['i', 'j', 'c', 'u'].includes(k)) || (m && ['u', 's', 'p'].includes(k))) stop(e);
+  }, true);
+  try { const st = doc.createElement('style'); st.textContent = '*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea{-webkit-user-select:text!important;user-select:text!important}@media print{body{display:none!important}}'; doc.head.appendChild(st); } catch {}
+}
+guard(document);
+$('frame').addEventListener('load', () => { try { guard($('frame').contentDocument); } catch {} });
+$('back').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', () => S && route());
+// herramientas de desarrollador abiertas (computadora)
+setInterval(() => {
+  const open = (outerWidth - innerWidth > 170) || (outerHeight - innerHeight > 200);
+  $('shield').hidden = !(open && matchMedia('(pointer:fine)').matches);
+}, 800);
+
+(async () => {
+  const q = new URLSearchParams(location.search), k = q.get('k');
+  let r;
+  try { r = await fetch('/api/visor' + (k ? '?k=' + encodeURIComponent(k) : ''), { credentials: 'same-origin' }); } catch { return lock('Sin conexión', 'Revisa tu internet y vuelve a abrir el link.'); }
+  if (k || q.has('sin-acceso')) history.replaceState(null, '', '/visor/' + location.hash);
+  if (!r.ok) return lock('Este acceso ya no está disponible', 'El link venció o no es válido. Pide uno nuevo a BeClectic.');
+  S = await r.json();
+  $('hola').textContent = `Hola, ${S.nombre}`;
+  $('apps').innerHTML = S.apps.map((a) => `<button class="app" data-app="${a.id}"><img src="${IMG[a.id] || ''}" alt=""><div><b>${a.titulo}</b><span>${DESC[a.id] || ''}</span></div><i>›</i></button>`).join('');
+  document.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => { location.hash = b.dataset.app; }));
+  const tick = () => { const l = left(); if (!l) return lock('Tu acceso venció', 'Pide uno nuevo a BeClectic para seguir viendo los modelos.'); $('who').textContent = `${S.nombre} · vence en ${l}`; $('who').hidden = false; $('vence').textContent = `Acceso personal de ${S.nombre}. Vence el ${new Date(S.vence).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}.`; };
+  tick(); ticker = setInterval(tick, 30000);
+  watermark(); route();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/visor/sw.js', { scope: '/visor/' }).catch(() => {});
+})();
+</script>
+</body>
+</html>

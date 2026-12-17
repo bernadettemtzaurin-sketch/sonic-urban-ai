@@ -64,7 +64,7 @@
 <script src="../assets/logo.js"></script>
 <script type="module" src="campo.js?v=2"></script>
 <script>
- if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+ if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
  let deferred; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('install').hidden = false; });
  document.getElementById('install').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('install').hidden = true; };
 </script>

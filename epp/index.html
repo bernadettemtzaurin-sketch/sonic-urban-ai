@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2B2E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vigía EPP">
+<title>Vigía EPP · C Pro CD</title>
+<link rel="stylesheet" href="epp.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+</head><body>
+<header>
+ <div><b>VIGÍA EPP</b><small>C Pro CD · casco y chaleco</small></div>
+ <div class="hr"><button id="install" class="sm" hidden>Instalar</button><span id="live" class="live">● OFF</span></div>
+</header>
+<main>
+ <section class="card">
+  <h2>Modelo</h2>
+  <div class="seg" role="radiogroup" aria-label="Modelo">
+   <button data-model="rfdetr" aria-checked="true" role="radio">RF-DETR<small>Apache 2.0</small></button>
+   <button data-model="yolo" aria-checked="false" role="radio">YOLO<small>AGPL-3.0</small></button>
+  </div>
+  <p id="mdesc" class="help"></p>
+  <div class="req"><span>Exigir:</span>
+   <label><input type="checkbox" id="reqHelmet" checked> Casco</label>
+   <label><input type="checkbox" id="reqVest" checked> Chaleco</label>
+  </div>
+ </section>
+
+ <div id="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="still"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="msg">Toca CÁMARA o prueba con una FOTO</div>
+ </div>
+ <div class="row">
+  <button id="start" class="pri">CÁMARA</button>
+  <button id="stop" disabled>DETENER</button>
+  <label class="btn" for="photo">FOTO</label>
+  <input id="photo" type="file" accept="image/*" hidden>
+ </div>
+ <div id="perf">Modelo: <b id="mstat">sin cargar</b> · análisis <b id="inf">—</b> ms</div>
+
+ <section class="kpis">
+  <div><b id="kP">0</b><span>Personas</span></div>
+  <div class="ok"><b id="kOk">0</b><span>Con equipo</span></div>
+  <div class="bad"><b id="kBad">0</b><span>Sin equipo</span></div>
+  <div class="pend"><b id="kPend">0</b><span>Por verificar</span></div>
+ </section>
+ <div class="meter"><i id="bar"></i></div>
+ <p id="pct" class="help center">Cumplimiento: —</p>
+ <section class="kpis two">
+  <div><b id="kSeen">0</b><span>Personas vistas en el turno</span></div>
+  <div class="bad"><b id="kInc">0</b><span>Incidencias registradas</span></div>
+ </section>
+
+ <div id="alert" class="alert" hidden>
+  <b id="aTitle"></b><span id="aText"></span>
+  <div class="row"><a id="aWa" class="btn pri" target="_blank" rel="noopener">Avisar por WhatsApp</a><button id="aClose">Cerrar</button></div>
+ </div>
+
+ <details class="card" id="cfg">
+  <summary>Supervisor y avisos</summary>
+  <label>Nombre del supervisor<input id="supName" placeholder="Ej. Ing. Ramírez"></label>
+  <label>WhatsApp del supervisor (con lada)<input id="supPhone" inputmode="tel" placeholder="52 877 000 0000"></label>
+  <label>Área o cámara<input id="area" placeholder="Ej. Línea 3 · Andén norte"></label>
+  <label>Aviso automático a servidor (opcional)<input id="hook" inputmode="url" placeholder="https://… (recibe cada incidencia en JSON)"></label>
+  <label class="inline"><input type="checkbox" id="sound" checked> Sonido y vibración</label>
+  <label class="inline"><input type="checkbox" id="autoWa"> Abrir WhatsApp en cada incidencia</label>
+  <div class="row"><button id="perm">Permitir notificaciones</button><button id="test">Probar aviso</button></div>
+  <p class="help">Cada incidencia avisa en este teléfono (notificación, sonido y vibración) y deja listo el mensaje para el supervisor por WhatsApp. Para que el aviso le llegue solo, sin tocar nada, se conecta la dirección de un servidor (por ejemplo una función en Vercel con WhatsApp Business): esta app le manda cada incidencia con hora, área, lo que falta y la foto.</p>
+ </details>
+
+ <section class="card">
+  <h2>Bitácora de incidencias <small id="logN"></small></h2>
+  <div id="log" class="log"><p class="help">Sin incidencias todavía.</p></div>
+  <div class="row"><button id="csv">Descargar CSV</button><button id="clear">Borrar bitácora</button></div>
+ </section>
+
+ <details class="card">
+  <summary>Cómo funciona</summary>
+  <p class="help">1) Detecta a todas las personas del cuadro. 2) A cada una le revisa casco (en la cabeza) y chaleco (en el torso). 3) Cuenta cuántas traen el equipo completo. 4) Si alguien aparece sin equipo en dos análisis seguidos, se registra la incidencia con su foto y se avisa al supervisor. La misma persona no vuelve a avisar en 60 segundos.</p>
+  <p class="help">Las personas muy lejanas o de espaldas, donde no se alcanza a ver el equipo, quedan como <b>por verificar</b> y no generan aviso. Todo corre dentro del teléfono: las imágenes no se suben a ningún lado (solo la foto de la incidencia, si se conecta un servidor).</p>
+  <p class="help"><b>RF-DETR</b>: detector de persona, cabeza y chaleco + clasificador de casco (Infra Intelligence, Apache 2.0, uso comercial libre). <b>YOLO</b>: YOLO26n para personas + YOLOv8m de seguridad de 14 clases (AGPL-3.0: para venderlo cerrado se necesita licencia Enterprise de Ultralytics o reentrenar).</p>
+ </details>
+</main>
+<script type="module" src="epp.js?v=1"></script>
+<script>
+ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+ let deferred; addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.getElementById('install').hidden = false; });
+ document.getElementById('install').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; document.getElementById('install').hidden = true; };
+</script>
+</body></html>

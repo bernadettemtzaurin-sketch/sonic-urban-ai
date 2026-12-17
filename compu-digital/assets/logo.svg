@@ -9,6 +9,6 @@
   <path d="M17 28 Q44 36 71 28"/><path d="M17 60 Q44 52 71 60"/>
  </g>
  <path d="M8 58 Q48 72 92 36" fill="none" stroke="#8C9096" stroke-width="5" stroke-linecap="round"/>
- <text x="108" y="50" font-family="Michroma,'Eurostile','Arial Black',sans-serif" font-size="33" font-weight="700" fill="#C1121F" letter-spacing="1">COMPU-DIGITAL</text>
- <text x="318" y="78" font-family="Michroma,'Eurostile',Arial,sans-serif" font-size="15" fill="#6B6E73" letter-spacing="3">TECHNOLOGIES</text>
+ <text x="108" y="50" font-family="Montserrat,Arial,sans-serif" font-size="34" font-weight="800" fill="#C1121F" letter-spacing="1">COMPU-DIGITAL</text>
+ <text x="318" y="78" font-family="Montserrat,Arial,sans-serif" font-size="14" font-weight="600" fill="#6B6E73" letter-spacing="3">TECHNOLOGIES</text>
 </svg>

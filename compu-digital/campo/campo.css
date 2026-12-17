@@ -1,21 +1,21 @@
-select{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0F1B33;color:var(--txt);font:15px Inter}
-textarea{display:block;width:100%;min-height:70px;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0F1B33;color:var(--txt);font:15px Inter}
+select{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--txt);font:15px Inter}
+textarea{display:block;width:100%;min-height:70px;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--txt);font:15px Inter}
 .card>button.pri{width:100%;margin-top:8px}
 .jobs{display:flex;flex-direction:column;gap:8px}
-.job{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0F1B33;border-radius:10px;padding:10px}
+.job{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:10px;padding:10px}
 .job b{display:block}.job span{font-size:12px;color:var(--mut)}
 .head b{display:block;font:600 16px "Space Grotesk",Inter}.head span{font-size:12px;color:var(--mut)}.head .meter{margin-top:8px}
 .steps{display:flex;flex-direction:column;gap:10px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .step>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 14px}
 .step>summary::-webkit-details-marker{display:none}
-.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter;background:#2A3F6B}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter;background:#E4E7EC}
 .step.done .num{background:var(--ok);color:#06281a}.step.warn .num{background:var(--acc);color:#1b1b1b}
 .step .st{margin-left:auto;font-size:11px;color:var(--mut);text-align:right}
 .sb{padding:0 14px 14px}
 .shot{position:relative;margin:8px 0;border-radius:10px;overflow:hidden;background:#000}
 .shot canvas{display:block;width:100%;height:auto}
-.ai{font-size:13px;padding:8px 10px;border-radius:10px;margin:6px 0;background:#0F1B33}
+.ai{font-size:13px;padding:8px 10px;border-radius:10px;margin:6px 0;background:#fff}
 .ai.ok{border-left:4px solid var(--ok)}.ai.no{border-left:4px solid var(--bad)}.ai.wait{border-left:4px solid var(--acc)}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--txt);font-size:14px}
 .chk input{margin-top:3px;width:18px;height:18px;flex:none}
@@ -35,10 +35,14 @@ textarea{display:block;width:100%;min-height:70px;margin-top:4px;padding:10px;bo
 }
 @media (max-width:520px){.report .rs{grid-template-columns:110px 1fr}.report .rs img{width:110px}.report .meta{grid-template-columns:1fr}}
 
-header .cd-logo{background:#fff;border-radius:10px;padding:4px 10px;width:190px}header .cd-logo svg{width:100%;height:auto;display:block}
-header .ttl{font:12px Michroma,Montserrat;color:#fff;letter-spacing:.1em;margin-top:4px}
+header .cd-logo{width:190px}header .cd-logo svg{width:100%;height:auto;display:block}
+header .ttl{font:600 12px Montserrat;color:var(--mut);margin-top:2px}
 .step.warn .num{background:var(--acc);color:#fff}
-.guia{background:#2a1418;border:1px solid #6b1d22;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:13px}
-.guia b{color:#ff9a90}.guia ul{margin:6px 0 0;padding-left:18px}
+.guia{background:#FFF4F4;border:1px solid #F3C4C7;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:13px}
+.guia b{color:#9b0f19}.guia ul{margin:6px 0 0;padding-left:18px}
 .report .rlogo svg{width:240px;height:auto;display:block;margin-bottom:10px}
 .report h2{border-bottom-color:#C1121F}
+
+.ai{background:#F5F6F8}
+.step .num{color:var(--txt)}.step.done .num{color:#fff}
+.btn,button{box-shadow:none}

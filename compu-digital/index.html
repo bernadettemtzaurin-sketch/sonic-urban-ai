@@ -2,186 +2,24 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compu-Digital · Visión con IA</title>
-<meta name="theme-color" content="#0F1B33">
-<link rel="stylesheet" href="assets/brand.css">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
 <style>
-body{background:var(--navy);color:var(--ink)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;flex-wrap:wrap}
-header .cd-logo{background:#fff;border-radius:12px;padding:6px 12px}
-header .cd-logo svg{height:38px;width:auto;display:block}
-nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;margin-left:16px}nav a:hover{color:#fff}
-.hero{padding:40px 0 20px;position:relative}
-.hero h1{font-size:clamp(28px,4.6vw,50px);line-height:1.15;margin:14px 0}
-.hero h1 b{color:var(--red2)}
-.hero p{color:var(--mut);font-size:18px;max-width:720px}
-.grid-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(transparent 0 0),repeating-linear-gradient(0deg,rgba(61,139,224,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(61,139,224,.05) 0 1px,transparent 1px 48px),radial-gradient(900px 500px at 85% 0,rgba(193,18,31,.18),transparent 60%),radial-gradient(800px 500px at 0 30%,rgba(31,95,173,.25),transparent 60%)}
-.mapbox{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:22px}
-@media(max-width:900px){.mapbox{grid-template-columns:1fr}}
-.map{background:rgba(22,38,74,.7);border:1px solid var(--line);border-radius:20px;padding:10px;position:relative}
-.map svg{width:100%;height:auto;display:block}
-.node{cursor:pointer}.node:focus{outline:none}
-.node .ring{transition:.25s}.node:hover .ring,.node.on .ring{stroke:#fff;stroke-width:4}
-.flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-28}}
-.panel{background:rgba(22,38,74,.85);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;min-height:420px}
-.panel h2{font-size:22px;margin:0}
-.panel .meta{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
-.panel .meta dt{color:var(--mut)}.panel .meta dd{margin:0}
-.panel ul{margin:0;padding-left:18px}.panel li{margin:4px 0}
-.tour{display:flex;gap:8px;align-items:center;margin-top:auto;flex-wrap:wrap}
-.dots{display:flex;gap:6px;margin-left:auto}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer}.dots i.on{background:var(--red2)}
-section.s{padding:60px 0}
-section.s h2{font-size:clamp(22px,3vw,32px);margin:10px 0}
-.lead{color:var(--mut);font-size:17px;max-width:760px}
-.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-@media(max-width:800px){.paths{grid-template-columns:1fr}}
-.path{background:rgba(22,38,74,.8);border:2px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
-.path.on{border-color:var(--red2);box-shadow:0 0 0 4px rgba(227,38,47,.15)}
-.path h3{margin:6px 0;font-size:17px}.path p{margin:0;color:var(--mut);font-size:14px}
-.cmp{margin-top:16px;background:rgba(22,38,74,.8);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.cmp div{display:grid;grid-template-columns:200px 1fr;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
-.cmp div:last-child{border:0}.cmp b{color:var(--mut);font-weight:600}
-.g{color:var(--ok)}.y{color:var(--warn)}.r{color:#ff7b74}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
-.step{background:rgba(22,38,74,.8);border:1px solid var(--line);border-radius:16px;padding:18px}
-.step .n{font:14px Michroma;color:var(--red2)}.step h3{margin:6px 0;font-size:17px}.step p{margin:0;color:var(--mut);font-size:14px}
-.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
-.app{background:#fff;color:var(--txt);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
-.app h3{margin:0;font-size:18px;color:var(--navy)}.app p{margin:0;color:#4b5770;font-size:14px}
-.app .btn{margin-top:auto;align-self:flex-start}
-footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0}
-</style></head><body>
-<div class="grid-bg"></div>
-<div class="wrap">
- <header><div class="cd-logo"></div><nav><a href="#mapa">Mapa</a><a href="#modelos">Modelos propios</a><a href="#apps">Aplicaciones</a><a href="cerebro/">CEREBRO</a></nav></header>
-
- <section class="hero">
-  <span class="chip">Propuesta · visión con inteligencia artificial</span>
-  <h1 class="disp">Hola, Compu-Digital.<br>Sus cámaras ya graban. <b>Ahora pueden avisar.</b></h1>
-  <p>Te preparamos un recorrido corto. Toca cada punto del mapa para ver qué aplicación va ahí, quién la usa, dónde corre y si ya la puedes probar. O usa el botón <b>Siguiente</b> y te llevamos paso a paso.</p>
- </section>
-
- <div class="mapbox" id="mapa">
-  <div class="map">
-   <svg viewBox="0 0 1000 640" aria-label="Mapa de las aplicaciones">
-    <defs>
-     <radialGradient id="cg"><stop offset="0" stop-color="#E3262F"/><stop offset="1" stop-color="#8E0D16"/></radialGradient>
-     <radialGradient id="bg"><stop offset="0" stop-color="#3D8BE0"/><stop offset="1" stop-color="#16407A"/></radialGradient>
-    </defs>
-    <g stroke="#3D8BE0" stroke-width="3" fill="none" opacity=".75">
-     <path class="flow" d="M235 160 C 360 160, 380 300, 440 310"/>
-     <path class="flow" d="M235 480 C 360 480, 380 340, 440 330"/>
-     <path class="flow" d="M765 160 C 640 160, 620 300, 560 310"/>
-     <path class="flow" d="M765 480 C 640 480, 620 340, 560 330"/>
-    </g>
-    <g id="nodes"></g>
-   </svg>
-  </div>
-  <aside class="panel" id="panel" aria-live="polite"></aside>
- </div>
-
- <section class="s" id="modelos">
-  <span class="chip blue">Licencia · seguridad · costo</span>
-  <h2 class="disp">¿Por qué entrenar sus propios modelos?</h2>
-  <p class="lead">Compu-Digital ya tiene infraestructura y técnicos. Eso le permite algo que pocos integradores pueden ofrecer: modelos de IA propios, entrenados con fotos reales de sus instalaciones y de las plantas de sus clientes, corriendo en equipo propio. Toca cada camino para comparar.</p>
-  <div class="paths" id="paths"></div>
-  <div class="cmp" id="cmp"></div>
- </section>
-
- <section class="s" id="apps">
-  <span class="chip ok">Para probar hoy</span>
-  <h2 class="disp">Aplicaciones listas para probar</h2>
-  <div class="apps">
-   <div class="app"><span class="chip">Técnicos de Compu-Digital</span><h3>CD Campo</h3><p>Guía cada instalación paso a paso, revisa las fotos con IA, enseña cómo corregir y arma el reporte con firma del cliente.</p><a class="btn red" href="campo/">Abrir CD Campo</a></div>
-   <div class="app"><span class="chip blue">Gerencia</span><h3>CEREBRO</h3><p>El panel que junta tienda, técnicos y clientes: quién va bien, quién necesita capacitación y qué está frenando la cobranza.</p><a class="btn blue" href="cerebro/">Abrir CEREBRO</a></div>
-   <div class="app"><span class="chip ok">Clientes · Bendix</span><h3>Vigía EPP</h3><p>Cuenta a las personas con y sin casco y chaleco en la planta del cliente y avisa al supervisor.</p><a class="btn" style="background:#14213D;color:#fff" href="https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/epp/" target="_blank" rel="noopener">Abrir Vigía EPP</a></div>
-  </div>
- </section>
-
- <section class="s">
-  <span class="chip">Siguientes pasos</span>
-  <h2 class="disp">Cómo empezamos</h2>
-  <div class="steps">
-   <div class="step"><span class="n">01</span><h3>En casa</h3><p>Los técnicos usan CD Campo en servicios reales y la tienda conecta sus cámaras a CEREBRO. Se ajustan pasos, listas y métricas.</p></div>
-   <div class="step"><span class="n">02</span><h3>Entrenar</h3><p>Con las fotos de esas semanas se entrena el primer modelo propio de Compu-Digital (por ejemplo, «cableado bien hecho / mal hecho»).</p></div>
-   <div class="step"><span class="n">03</span><h3>Bendix</h3><p>Piloto de Vigía EPP en una o dos cámaras, con los modelos corriendo dentro de su red.</p></div>
-   <div class="step"><span class="n">04</span><h3>Vender</h3><p>Paquete mensual para las demás maquiladoras: cámaras + IA + reporte de seguridad.</p></div>
-  </div>
- </section>
- <footer>Propuesta preparada para Compu-Digital Technologies · Ciudad Acuña, Coahuila</footer>
+body{margin:0;background:#F5F6F8;color:#14213D;font:16px/1.55 Montserrat,system-ui,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.cd-logo{width:260px}.cd-logo svg{width:100%;height:auto;display:block}
+h1{font-size:28px;margin:28px 0 6px}p{color:#5E6B80;margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+a.c{background:#fff;border:1px solid #E3E6EB;border-radius:12px;padding:20px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px}
+a.c:hover{border-color:#C1121F}
+a.c b{font-size:19px}a.c span{color:#5E6B80;font-size:14px}a.c em{font-style:normal;color:#C1121F;font-weight:700;font-size:14px;margin-top:6px}
+</style></head><body><div class="w">
+<div class="cd-logo"></div>
+<h1>Visión con inteligencia artificial</h1>
+<p>Prototipos preparados para Compu-Digital Technologies.</p>
+<div class="g">
+ <a class="c" href="cerebro/"><b>CEREBRO</b><span>Panel de operación: cobranza, técnicos, servicios, tienda y clientes.</span><em>Abrir →</em></a>
+ <a class="c" href="campo/"><b>CD Campo</b><span>Instalación guiada para técnicos, con fotos revisadas por IA y reporte firmado.</span><em>Abrir →</em></a>
+ <a class="c" href="https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/epp/"><b>Vigía EPP</b><span>Casco y chaleco en planta, para maquiladoras.</span><em>Abrir →</em></a>
 </div>
-<script src="assets/logo.js"></script>
-<script>
-const N = [
- { id: 'cerebro', x: 500, y: 320, r: 78, fill: 'url(#cg)', t: 'CEREBRO', s: 'Panel central', icon: '◎',
-   h: 'CEREBRO · el panel de gerencia',
-   what: 'Junta todo lo que ven las cámaras y lo que hacen los técnicos en un solo panel. Dice quién va bien, quién necesita ayuda y qué pendiente está frenando la cobranza.',
-   where: 'En el servidor de Compu-Digital; se consulta desde la computadora o el celular.', who: 'Dirección y gerencia.', state: ['Demostración lista', 'ok'],
-   bullets: ['Desempeño de cada empleado y técnico', 'Alertas: quién está fallando y en qué', 'Capacitación sugerida y asignada', 'Ventas, servicios y cobranza'], link: ['cerebro/', 'Abrir CEREBRO'] },
- { id: 'tienda', x: 160, y: 160, r: 62, fill: 'url(#bg)', t: 'TIENDA', s: 'Hidalgo 1015', icon: '▣',
-   h: 'Tienda · cámaras de la sucursal',
-   what: 'Las cámaras que ya tiene la tienda se convierten en datos: cuántos clientes entran por hora, a qué zona van, cuánto esperan y cómo los atiende cada empleado.',
-   where: 'Las cámaras de la sucursal conectadas al servidor de Compu-Digital.', who: 'Gerencia de tienda y ventas.', state: ['Propuesta', 'y'],
-   bullets: ['Clientes por hora y horas pico', 'Zonas y mercancía que más se miran', 'Tiempo de espera en mostrador', 'Sin reconocimiento facial: solo conteos'], link: ['cerebro/#tienda', 'Ver en CEREBRO'] },
- { id: 'campo', x: 160, y: 480, r: 62, fill: 'url(#bg)', t: 'CAMPO', s: 'Técnicos instalando', icon: '⚒',
-   h: 'Técnicos en campo · CD Campo',
-   what: 'Una app en el celular del técnico que lo guía en cada instalación. Revisa cada foto con IA; si algo está mal (cable sin canaleta, sin etiqueta, sin casco), le enseña cómo corregirlo ahí mismo. Es capacitación mientras trabaja.',
-   where: 'En el celular del técnico. Opcional: cámara en el casco que graba el proceso.', who: 'Técnicos instaladores; su desempeño llega a CEREBRO.', state: ['Prototipo listo', 'ok'],
-   bullets: ['Pasos por servicio: CCTV, red, fibra, acceso, GPS', 'Foto revisada por IA en cada paso', 'Capacitación en campo cuando un paso falla', 'Reporte con firma del cliente'], link: ['campo/', 'Abrir CD Campo'] },
- { id: 'clientes', x: 840, y: 160, r: 62, fill: 'url(#bg)', t: 'CLIENTES', s: 'Maquiladoras', icon: '⛑',
-   h: 'Clientes · maquiladoras como Bendix',
-   what: 'Las cámaras que Compu-Digital instala en las plantas avisan: quién entra sin casco o chaleco, quién se acerca a un montacargas, qué cámara se tapó o se movió.',
-   where: 'Dentro de la red de cada cliente. El video no sale de la planta.', who: 'Seguridad e Higiene del cliente; Compu-Digital da el servicio mensual.', state: ['Prototipo listo (Vigía EPP)', 'ok'],
-   bullets: ['Casco y chaleco en tiempo real', 'Áreas restringidas y montacargas', 'Salud de cámaras', 'Reporte mensual de seguridad'], link: ['https://bernadettemtzaurin-sketch.github.io/sonic-urban-ai/epp/', 'Abrir Vigía EPP'] },
- { id: 'servidor', x: 840, y: 480, r: 62, fill: 'url(#bg)', t: 'SERVIDOR', s: 'Modelos propios', icon: '◈',
-   h: 'Servidor de Compu-Digital · modelos propios',
-   what: 'Aquí viven los modelos de IA de código abierto, entrenados por Compu-Digital con sus propias fotos. Es lo que hace que el servicio sea suyo y no de un proveedor de nube.',
-   where: 'Equipo con tarjeta de video en Compu-Digital o en la planta del cliente.', who: 'Compu-Digital (con nuestro acompañamiento para entrenar).', state: ['Propuesta', 'y'],
-   bullets: ['RF-DETR, licencia Apache 2.0: se vende sin regalías', 'Entrenado para casos propios (cableado, EPP, montacargas)', 'El video no sale de la red', 'Sin cobro por cada imagen analizada'], link: ['#modelos', 'Ver por qué entrenar'] }
-];
-const ORDER = ['cerebro', 'tienda', 'campo', 'clientes', 'servidor'];
-let cur = 0;
-document.getElementById('nodes').innerHTML = N.map(n => `
- <g class="node" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.t}">
-  <circle cx="${n.x}" cy="${n.y}" r="${n.r + 14}" fill="${n.id === 'cerebro' ? 'rgba(227,38,47,.12)' : 'rgba(61,139,224,.12)'}"/>
-  <circle class="ring" cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.fill}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
-  <text x="${n.x}" y="${n.y - 8}" text-anchor="middle" font-size="${n.id === 'cerebro' ? 30 : 24}" fill="#fff">${n.icon}</text>
-  <text x="${n.x}" y="${n.y + 22}" text-anchor="middle" font-family="Michroma,Montserrat" font-size="${n.id === 'cerebro' ? 17 : 14}" fill="#fff">${n.t}</text>
-  <text x="${n.x}" y="${n.y + n.r + 34}" text-anchor="middle" font-family="Montserrat" font-size="15" fill="#9FB0CC">${n.s}</text>
- </g>`).join('');
-function show(i) {
-  cur = (i + ORDER.length) % ORDER.length; const n = N.find(x => x.id === ORDER[cur]);
-  document.querySelectorAll('.node').forEach(g => g.classList.toggle('on', g.dataset.id === n.id));
-  const st = n.state[1] === 'ok' ? 'ok' : '';
-  const ext = n.link[0].startsWith('http');
-  document.getElementById('panel').innerHTML = `
-   <span class="chip ${st}">${n.state[0]}</span>
-   <h2 class="disp">${n.h}</h2>
-   <p style="margin:0">${n.what}</p>
-   <dl class="meta"><dt>Dónde corre</dt><dd>${n.where}</dd><dt>Quién la usa</dt><dd>${n.who}</dd></dl>
-   <ul>${n.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
-   <a class="btn red" style="align-self:flex-start" href="${n.link[0]}" ${ext ? 'target="_blank" rel="noopener"' : ''}>${n.link[1]}</a>
-   <div class="tour"><button class="btn ghost" id="prev">‹ Anterior</button><button class="btn blue" id="next">Siguiente ›</button><div class="dots">${ORDER.map((_, k) => `<i class="${k === cur ? 'on' : ''}" data-k="${k}"></i>`).join('')}</div></div>`;
-  document.getElementById('prev').onclick = () => show(cur - 1);
-  document.getElementById('next').onclick = () => show(cur + 1);
-  document.querySelectorAll('.dots i').forEach(d => d.onclick = () => show(+d.dataset.k));
-}
-document.querySelectorAll('.node').forEach(g => { const go = () => show(ORDER.indexOf(g.dataset.id)); g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') go(); }; });
-show(0);
-
-const P = [
- { id: 'nube', t: 'Servicio en la nube', s: 'Se paga por cámara a un proveedor', rows: [['Privacidad', 'El video sale de la planta', 'r'], ['Costo', 'Pago mensual por cámara, para siempre', 'y'], ['Precisión en sus casos', 'Genérica; no se puede entrenar', 'y'], ['Licencia', 'Del proveedor', 'y'], ['Dependencia', 'Total del proveedor', 'r']] },
- { id: 'abierto', t: 'Código abierto tal cual', s: 'Modelo público, sin entrenar', rows: [['Privacidad', 'El video se queda en la red', 'g'], ['Costo', 'Solo el equipo', 'g'], ['Precisión en sus casos', 'Buena para lo común; falla en lo particular', 'y'], ['Licencia', 'Depende del modelo (Apache o AGPL)', 'y'], ['Dependencia', 'Ninguna', 'g']] },
- { id: 'propio', t: 'Modelos propios de Compu-Digital', s: 'Código abierto + fotos propias · recomendado', rows: [['Privacidad', 'El video se queda en la red', 'g'], ['Costo', 'Equipo + entrenamiento; se cobra como servicio', 'g'], ['Precisión en sus casos', 'La más alta: aprende de sus instalaciones y clientes', 'g'], ['Licencia', 'RF-DETR Apache 2.0: se vende sin regalías', 'g'], ['Dependencia', 'Ninguna; el modelo es de Compu-Digital', 'g']] }
-];
-let pathSel = 'propio';
-function paths() {
-  document.getElementById('paths').innerHTML = P.map(p => `<button class="path ${p.id === pathSel ? 'on' : ''}" data-p="${p.id}"><span class="chip ${p.id === 'propio' ? '' : 'blue'}">${p.id === 'propio' ? 'Recomendado' : 'Opción'}</span><h3>${p.t}</h3><p>${p.s}</p></button>`).join('');
-  document.querySelectorAll('.path').forEach(b => b.onclick = () => { pathSel = b.dataset.p; paths(); });
-  const p = P.find(x => x.id === pathSel);
-  document.getElementById('cmp').innerHTML = p.rows.map(([a, b, c]) => `<div><b>${a}</b><span class="${c}">${c === 'g' ? '✓' : c === 'y' ? '◐' : '✗'} ${b}</span></div>`).join('');
-}
-paths();
-</script>
-</body></html>
+</div><script src="assets/logo.js"></script></body></html>

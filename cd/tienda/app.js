@@ -1,14 +1,14 @@
 // CEREBRO: qué pasa en la tienda, con las cámaras que ya tiene. Todo corre en el dispositivo y solo guarda conteos.
 import { $, esc, diaDe, diaTexto, uid, leer, guardar, base, toast, pestanas, descargar, csv, barras, instalable } from '../comun/util.js';
-import { Fuente, despierta } from '../comun/fuente.js';
+import { Fuente, despierta, ayudaCamara, bajar } from '../comun/fuente.js';
 import { RFDetrGeneral } from '../../planta/rfdetr.js';
 import { Motor, diaVacio, sumar, lecturaHoraria, COLS, FILS } from './motor.js';
 import { Tienda, ZONAS_SIM, TURNOS_SIM } from './sim.js';
 
 const ORT = window.ort; if (ORT) ORT.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
 const K = 'cd-tda-', db = base('cd-tienda', 'dias'), SIM = { id: 'sim', nombre: 'Tienda simulada', zonas: ZONAS_SIM };
-let cams = leer(K + 'cams', [{ id: 'c1', nombre: 'Cámara de la tienda', zonas: [] }]), camId = leer(K + 'cam', 'sim'), cfg = leer(K + 'cfg', { filaMax: 3, av: {} }), turnos = leer(K + 'turnos', {});
-const cam = () => (camId === 'sim' ? SIM : cams.find(c => c.id === camId) || SIM), esSim = () => cam() === SIM, tur = () => turnos[cam().id] || (esSim() ? TURNOS_SIM : []);
+let cams = leer(K + 'cams', [{ id: 'c1', nombre: 'Cámara de la tienda', zonas: [] }]), camId = location.hash === '#simulacion' ? 'sim' : leer(K + 'cam', 'c1'), cfg = leer(K + 'cfg', { filaMax: 3, av: {} }), turnos = leer(K + 'turnos', {});
+const cam = () => (camId === 'sim' ? SIM : cams.find(c => c.id === camId) || (camId === 'sim' ? SIM : cams[0])), esSim = () => cam() === SIM, tur = () => turnos[cam().id] || (esSim() ? TURNOS_SIM : []);
 let dia = diaDe(), reg = null, vista = 'camara', corrida = 0, motor = null, vistos = [], sim = null;
 const TIPOS = { puerta: ['Puerta', '#C1121F', 'línea'], fila: ['Fila', '#8F5600', 'área'], caja: ['Cliente en caja', '#187A49', 'área'], puesto: ['Puesto de quien cobra', '#5B3FA8', 'área'], zona: ['Exhibición o pasillo', '#1F5FAD', 'área'] };
 const minu = s => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60) % 60).padStart(2, '0')} min`), por = (a, b) => (b ? Math.round(a / b * 100) + '%' : 'Sin dato');
@@ -39,7 +39,7 @@ function dibujaZonas(x, w, h, conNombre = true) {
   }
 }
 function pintar() {
-  const [w, h] = tam(), activo = esSim() || !!fu.tipo; $('stage').classList.toggle('vacio', !activo); $('msg').textContent = activo ? '' : cam().zonas.length ? 'Abre la cámara o analiza una grabación' : 'Abre la cámara y luego marca la puerta, la fila y la caja';
+  const [w, h] = tam(), activo = esSim() || !!fu.tipo; $('stage').classList.toggle('vacio', !activo); $('msg').textContent = ''; $('invita').textContent = cam().zonas.length ? 'Cuenta entradas, fila y caja sin reconocer caras.' : 'Al abrirla, marca sobre la imagen la puerta, la fila y la caja.';
   if (!w) return; $('stage').style.aspectRatio = `${w}/${h}`; if (capa.width !== w || capa.height !== h) { capa.width = w; capa.height = h; } g.clearRect(0, 0, w, h);
   if (esSim()) plano(g, w, h); if (activo) dibujaZonas(g, w, h);
   for (const t of vistos) { const [a, b, c, d] = t.box, staff = t.personal || t.enPuesto; g.strokeStyle = g.fillStyle = staff ? '#5B3FA8' : '#14213D'; g.lineWidth = Math.max(2, w / 420);
@@ -52,7 +52,7 @@ function pintar() {
 let corriendo = false;
 const nuevo = async () => { corrida++; corriendo = true; await traer(); motor = new Motor({ zonas: cam().zonas, dia: reg.dia, filaMax: +cfg.filaMax }); vistos = []; botones(); return corrida; };
 async function detener() { const estaba = corriendo; corrida++; corriendo = false; motor?.fin(); motor = null; vistos = []; fu.parar(); if (estaba) await salvar(true); botones(); pintar(); despierta(false); }
-function botones() { $('ctlSim').hidden = !esSim(); $('ctlCam').hidden = esSim() || corriendo; $('bParar').hidden = esSim() || !corriendo; $('sPlay').textContent = corriendo ? 'Pausar' : sim ? 'Seguir' : 'Ver la simulación'; $('cZonas').hidden = esSim(); }
+function botones() { $('ctlSim').hidden = !esSim(); $('bParar').hidden = esSim() || !corriendo; $('sPlay').textContent = corriendo ? 'Pausar' : sim ? 'Seguir' : 'Ver la simulación'; $('cZonas').hidden = esSim(); }
 
 // ── simulación ──
 async function empezarSim() { dia = diaDe(); $('dia').value = dia; await traer(); reg.dia = diaVacio(); reg.tickets = ''; sim = new Tienda(7); corrida++; corriendo = true; motor = new Motor({ zonas: ZONAS_SIM, dia: reg.dia, filaMax: +cfg.filaMax }); botones(); return corrida; }
@@ -77,17 +77,25 @@ async function mirar(ms, yo) {
   if (diaDe(ms) !== dia) { motor.fin(); await salvar(true); dia = diaDe(ms); $('dia').value = dia; await traer(); motor = new Motor({ zonas: cam().zonas, dia: reg.dia, filaMax: +cfg.filaMax }); }
   vistos = motor.paso(ok.map(b => [b[0] / w, b[1] / h, b[2] / w, b[3] / h]), ms); pintar(); salvar(); return performance.now() - t0;
 }
-const PREP = 'Preparando la detección. La primera vez descarga unos 40 MB.';
+const PREP = 'Preparando la detección…';
+async function preparar(yo) { estado(PREP); await bajar(['../../planta/modelos/rfdetr-nano.onnx'], p => { if (yo !== corrida) return; $('baja').hidden = false; $('baja').firstChild.style.width = p + '%'; estado(`Descargando la detección, ${p}%. Solo pasa la primera vez.`); }).finally(() => { $('baja').hidden = true; }); if (yo === corrida) estado(PREP); await modelo(); }
 async function camara(id) {
+  $('ayuda').hidden = $('bOtra').hidden = true;
   await detener(); dia = diaDe(); $('dia').value = dia; const yo = await nuevo();
   try {
-    estado('Abriendo cámara…'); await fu.camara(id); if (yo !== corrida) return fu.parar(); pintar(); despierta(true);
+    estado('Abriendo cámara…'); await fu.camara(id); if (yo !== corrida) return; pintar(); despierta(true);
     const cs = await fu.lista(); $('wCual').hidden = cs.length < 2; $('cual').innerHTML = cs.map((c, i) => `<option value="${esc(c.deviceId)}" ${c.deviceId === fu.s?.getVideoTracks()[0]?.getSettings().deviceId ? 'selected' : ''}>${esc(c.label || 'Cámara ' + (i + 1))}</option>`).join('');
-    estado(PREP); await modelo(); let med = 0;
-    while (yo === corrida) { const t = await mirar(Date.now(), yo); if (yo !== corrida) break; med = med ? med * .8 + t * .2 : t; estado(med > 600 ? `Este dispositivo tarda ${(med / 1000).toFixed(1)} s por revisión: el conteo de entradas puede fallar. Úsalo para probar, o analiza una grabación.` : `Midiendo en vivo, ${(1000 / Math.max(med, 250)).toFixed(1)} revisiones por segundo.`); await new Promise(r => setTimeout(r, Math.max(10, 250 - t))); }
-  } catch (e) { if (yo === corrida) { await detener(); estado(e.message); } }
+  } catch (e) { if (yo === corrida) { await detener(); estado(''); ayudaCamara($('ayuda'), e, () => camara(id)); } return; }
+  medir(yo);
 }
-$('bCam').onclick = () => camara(); $('cual').onchange = () => camara($('cual').value); $('bParar').onclick = async () => { await detener(); estado('Detenido. Lo medido quedó guardado.'); };
+// Si falla la detección, la cámara se queda abierta y se puede reintentar
+async function medir(yo) {
+  try {
+    await preparar(yo); let med = 0;
+    while (yo === corrida) { const t = await mirar(Date.now(), yo); if (yo !== corrida) break; med = med ? med * .8 + t * .2 : t; estado(med > 600 ? `Este dispositivo tarda ${(med / 1000).toFixed(1)} s por revisión: el conteo de entradas puede fallar. Úsalo para probar, o analiza una grabación.` : `Midiendo en vivo, ${(1000 / Math.max(med, 250)).toFixed(1)} revisiones por segundo.`); await new Promise(r => setTimeout(r, Math.max(10, 250 - t))); }
+  } catch (e) { if (yo === corrida) { estado('La cámara está abierta, pero no se pudo preparar la detección. ' + (navigator.onLine ? e.message : 'No hay señal.')); $('bOtra').hidden = false; } }
+}
+$('bCam').onclick = () => camara(); $('bOtra').onclick = () => { $('bOtra').hidden = true; medir(corrida); }; $('bSim').onclick = async () => { await cambiaCam('sim'); $('sPlay').click(); }; $('sCam').onclick = () => cambiaCam(cams[0].id); $('cual').onchange = () => camara($('cual').value); $('bParar').onclick = async () => { await detener(); estado('Detenido. Lo medido quedó guardado.'); };
 $('bVideo').onclick = () => $('inVideo').click(); let arch;
 $('inVideo').onchange = async e => {
   arch = e.target.files[0]; e.target.value = ''; if (!arch) return; await detener();
@@ -97,7 +105,7 @@ $('gNo').onclick = () => { $('fGrab').hidden = true; detener(); estado(''); };
 $('fGrab').onsubmit = async e => {
   e.preventDefault(); const ini = +new Date($('gIni').value); if (!ini) return; if (!cam().zonas.length && !confirm('No has marcado zonas: solo se verá el recorrido, sin entradas ni fila. ¿Seguir?')) return;
   $('fGrab').hidden = true; dia = diaDe(ini); $('dia').value = dia; const yo = await nuevo();
-  try { estado(PREP); await modelo(); despierta(true); const t0 = Date.now(), D = fu.duracion;
+  try { await preparar(yo); despierta(true); const t0 = Date.now(), D = fu.duracion;
     for (let s = 0; s < D && yo === corrida; s += .5) { await fu.ir(s); await mirar(ini + s * 1000, yo); const f = (Date.now() - t0) / (s + .5) * (D - s) / 60000; if (yo === corrida) estado(`${Math.round(s / D * 100)}% analizado. Faltan unos ${Math.max(1, Math.round(f))} min.`); }
     if (yo === corrida) { await detener(); estado('Grabación analizada. El resultado está en Día.'); ir('hoy'); }
   } catch (err) { if (yo === corrida) { await detener(); estado(err.message); } }
@@ -194,4 +202,4 @@ $('dia').onchange = async () => { const d = $('dia').value; if (!d) { $('dia').v
 function ver(k) { vista = k; ({ hoy: verHoy, flujo: verFlujo, horarios: verHorarios, ajustes: verAjustes, camara: () => { verZonas(); pintar(); } })[k](); }
 const ir = pestanas(k => ver(k));
 new MutationObserver(() => vista === 'camara' && !trazo && document.activeElement?.closest?.('#zonas') == null && verZonas()).observe($('stage'), { attributes: true, attributeFilter: ['class'] });
-$('dia').value = dia; instalable($('instalar')); await cambiaCam(cam().id);
+$('dia').value = dia; instalable($('instalar')); await cambiaCam(cam().id); if (location.hash === '#simulacion') $('sPlay').click();

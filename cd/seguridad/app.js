@@ -1,6 +1,7 @@
 // Digi-C: revisa el equipo de seguridad que exige cada área. Todo corre en el dispositivo.
-import { $, esc, fecha, diaDe, diaTexto, uid, leer, guardar, base, toast, pestanas, descargar, csv, barras, instalable } from '../comun/util.js';
-import { Fuente, despierta } from '../comun/fuente.js';
+import { $, esc, fecha, diaDe, diaTexto, uid, leer, guardar, base, toast, pestanas, descargar, csv, barras, instalable, marcar } from '../comun/util.js';
+import { Fuente, despierta, ayudaCamara, bajar } from '../comun/fuente.js';
+import { delEnlace } from '../comun/sello.js';
 import { RFDetrPPE } from '../../planta/rfdetr.js';
 import { casco } from '../comun/epp.js';
 import { YoloPPE } from '../../epp/yoloppe.js';
@@ -14,6 +15,13 @@ let areas = leer(K + 'areas', [
   { id: 'almacen', nombre: 'Almacén', exige: ['casco', 'chaleco'] },
   { id: 'anden', nombre: 'Andén de carga', exige: ['casco', 'chaleco', 'guantes'] }]);
 let areaId = leer(K + 'area', 'almacen'), cfg = leer(K + 'cfg', { supNombre: '', supTel: '', sonido: true }), incs = [];
+// El panel de Compu Digital manda un enlace por planta, con su nombre y lo que exige cada área
+const inv = delEnlace('planta');
+if (inv?.n && Array.isArray(inv.a)) {
+  const nuevas = inv.a.slice(0, 20).map((a, i) => ({ id: 'p' + i, nombre: String(a.n || 'Área').slice(0, 60), exige: Object.keys(EQUIPO).filter(k => (a.e || []).includes(k)) }));
+  if (nuevas.length && (!cfg.planta || cfg.planta === inv.n || confirm(`Esta app está configurada para ${cfg.planta}. ¿Cambiarla a ${inv.n}?`))) { cfg.planta = String(inv.n).slice(0, 80); areas = nuevas; if (!areas.some(a => a.id === areaId)) areaId = areas[0].id; guardar(K + 'cfg', cfg); guardar(K + 'areas', areas); guardar(K + 'area', areaId); }
+  history.replaceState(null, '', location.pathname);
+}
 const area = () => areas.find(a => a.id === areaId) || areas[0];
 
 // ── modelos ──
@@ -28,7 +36,7 @@ const necesita = () => area().exige.some(k => EXTRA.includes(k));
 
 // ── análisis ──
 const fu = new Fuente($('video'), $('foto')), capa = $('capa'), g = capa.getContext('2d'), cuadro = document.createElement('canvas');
-let sigue = new Seguidor(), vivos = [], cabezas = [], corrida = 0, ocupado = false;
+let sigue = new Seguidor(), vivos = [], cabezas = [], corrida = 0, demo = false, lado = 'environment';
 const estado = t => { $('estado').textContent = t || ''; };
 const msg = t => { $('msg').textContent = t || ''; };
 
@@ -41,8 +49,7 @@ async function analizar(ms, foto) {
   if (mia !== corrida) return; // se detuvo mientras analizaba
   cabezas = r.parts.filter(p => p.label !== 'chaleco').map(p => p.box);
   const s = sigue.paso(gente, a.exige, ms, foto); vivos = s.vivos;
-  s.cambios.forEach(c => contar(ms, a, c)); pintar();
-  for (const p of s.nuevas) await incidencia(p, ms, a, w, h);
+  if (!demo) s.cambios.forEach(c => contar(ms, a, c)); pintar(); if (!demo) for (const p of s.nuevas) await incidencia(p, ms, a, w, h);
   return performance.now() - t0;
 }
 function contar(ms, a, { de, a: va }) {
@@ -59,38 +66,51 @@ function pintar() {
     const t = p.s === 'mal' ? `${p.id} Sin ${p.falta.join(', ')}` : p.s === 'ok' ? `${p.id} Completo` : `${p.id} ?`, tw = g.measureText(t).width + 12, X = Math.max(0, Math.min(x1, w - tw)), Y = Math.max(0, y1 - fs - 10);
     g.fillStyle = c; g.fillRect(X, Y, tw, fs + 10); g.fillStyle = '#fff'; g.fillText(t, X + 6, Y + fs + 2);
   }
-  const n = s => vivos.filter(p => p.s === s).length;
-  $('kP').textContent = vivos.length; $('kOk').textContent = n('ok'); $('kMal').textContent = n('mal'); $('kNo').textContent = n('duda');
+  const n = s => vivos.filter(p => p.s === s).length, m = n('mal'), d = n('duda'), T = vivos.length, v = $('veredicto'); v.hidden = !T; v.className = 'veredicto ' + (m ? 'mal' : d ? 'duda' : 'ok');
+  v.innerHTML = `<b>${m ? (m === T && T === 1 ? 'Le falta equipo' : `A ${m} de ${T} le${m > 1 ? 's' : ''} falta equipo`) : d ? 'No se distingue bien' : T === 1 ? 'Equipo completo' : `${T} con equipo completo`}</b><span>${m && d ? `En ${d} más no se distingue.` : d && !m ? 'Acércate o mejora la luz.' : area().nombre.replace(/[<&]/g, '')}</span>`;
   $('personas').innerHTML = vivos.map(p => `<div class="per"><b>Persona ${p.id}</b>${area().exige.map(k => `<span class="pill ${p[k] === 'on' ? 'ok' : p[k] === 'off' ? 'bad' : ''}">${p[k] === 'on' ? '✓' : p[k] === 'off' ? '✗' : '?'} ${EQUIPO[k]}</span>`).join('')}</div>`).join('');
 }
-function nueva() { corrida++; vivos = []; cabezas = []; sigue = new Seguidor(); $('aviso').hidden = true; pintar(); return corrida; }
-function detener() { nueva(); fu.parar(); pintar(); $('bCam').hidden = false; $('bParar').hidden = true; msg('Abre la cámara o elige una foto para revisar'); estado(''); despierta(false); }
-const andando = () => { $('bCam').hidden = true; $('bParar').hidden = false; };
-async function preparar() { estado('Preparando la detección. La primera vez descarga los modelos (unos 60 MB; con lentes, guantes o cubrebocas, otros 25 MB).'); await cargar('base'); if (necesita()) await cargar('extra'); estado(''); }
+function nueva() { corrida++; demo = false; $('ayuda').hidden = $('bOtra').hidden = $('baja').hidden = true; vivos = []; cabezas = []; sigue = new Seguidor(); $('aviso').hidden = true; pintar(); return corrida; }
+function detener() { nueva(); fu.parar(); pintar(); $('bParar').hidden = $('bGira').hidden = true; $('wCam').hidden = true; msg(''); estado(''); despierta(false); }
+const andando = () => { $('bParar').hidden = false; };
+async function preparar() {
+  const M = '../../planta/modelos/', yo = corrida; estado('Preparando la detección…');
+  await bajar([M + 'epp-rfdetr-small.onnx', M + 'casco-clasificador.onnx', ...(necesita() ? ['../../epp/modelos/epp-yolov8m.onnx'] : [])], p => { if (yo !== corrida) return; $('baja').hidden = false; $('baja').firstChild.style.width = p + '%'; estado(`Descargando la detección, ${p}%. Solo pasa la primera vez.`); });
+  if (yo === corrida) { $('baja').hidden = true; estado('Preparando la detección…'); } await cargar('base'); if (necesita()) await cargar('extra'); estado(''); }
 
 async function camara(id) {
   const yo = nueva(); msg('Abriendo cámara…');
+  $('stage').classList.remove('vacio'); $('bParar').hidden = false;
   try {
-    await fu.camara(id); if (yo !== corrida) return fu.parar(); msg(''); andando(); despierta(true); pintar();
-    const cs = await fu.lista(); $('wCam').hidden = cs.length < 2; $('cual').innerHTML = cs.map((c, i) => `<option value="${esc(c.deviceId)}" ${c.deviceId === fu.s?.getVideoTracks()[0]?.getSettings().deviceId ? 'selected' : ''}>${esc(c.label || 'Cámara ' + (i + 1))}</option>`).join('');
+    await fu.camara(id, lado); if (yo !== corrida) return; msg(''); andando(); despierta(true); pintar();
+    const cs = await fu.lista(); $('bGira').hidden = cs.length < 2; $('wCam').hidden = cs.length < 3; $('cual').innerHTML = cs.map((c, i) => `<option value="${esc(c.deviceId)}" ${c.deviceId === fu.s?.getVideoTracks()[0]?.getSettings().deviceId ? 'selected' : ''}>${esc(c.label || 'Cámara ' + (i + 1))}</option>`).join('');
+  } catch (e) { if (yo === corrida) { detener(); ayudaCamara($('ayuda'), e, () => camara(id)); } return; }
+  vigilar(yo);
+}
+// Si falla la detección, la cámara se queda abierta y se puede reintentar
+async function vigilar(yo) {
+  try {
     await preparar();
     while (yo === corrida) { const t = await analizar(Date.now()); if (yo !== corrida) break; estado(`En vivo. Cada revisión tarda ${((t || 0) / 1000).toFixed(1)} s.`); await new Promise(r => setTimeout(r, Math.min(1500, Math.max(200, (t || 500) * .4)))); }
-  } catch (e) { if (yo === corrida) { detener(); estado(e.message); } }
+  } catch (e) { if (yo === corrida) { $('baja').hidden = true; estado('La cámara está abierta, pero no se pudo preparar la detección. ' + (navigator.onLine ? e.message : 'No hay señal.')); $('bOtra').hidden = false; } }
 }
-$('bCam').onclick = () => camara(); $('cual').onchange = () => camara($('cual').value); $('bParar').onclick = detener;
+$('bCam').onclick = () => camara(); $('cual').onchange = () => camara($('cual').value); $('bParar').onclick = detener; $('bOtra').onclick = () => { $('bOtra').hidden = true; vigilar(corrida); };
+$('bGira').onclick = () => { lado = lado === 'environment' ? 'user' : 'environment'; camara(); };
+document.querySelectorAll('[data-ej]').forEach(b => { b.onclick = async () => revisarFoto(await (await fetch(`ejemplos/${b.dataset.ej}.jpg`)).blob(), true); });
 $('bFoto').onclick = () => $('inFoto').click(); $('bVideo').onclick = () => $('inVideo').click();
-$('inFoto').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return; detener(); const yo = nueva();
-  try { await fu.foto(f); msg(''); pintar(); await preparar(); if (yo !== corrida) return; estado('Revisando…'); const t = await analizar(Date.now(), true); if (yo === corrida) estado(vivos.length ? `Revisado en ${(t / 1000).toFixed(1)} s.` : 'No se ve a ninguna persona en la foto.'); }
-  catch (err) { if (yo === corrida) estado(err.message); }
-};
+$('inFoto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) revisarFoto(f); };
+async function revisarFoto(f, ej) {
+  detener(); const yo = nueva(); demo = !!ej; scrollTo({ top: 0, behavior: 'smooth' });
+  try { await fu.foto(f); msg(''); pintar(); $('bParar').hidden = false; await preparar(); if (yo !== corrida) return; estado('Revisando…'); const t = await analizar(Date.now(), true); if (yo === corrida) estado(vivos.length ? `Revisado en ${(t / 1000).toFixed(1)} s.` : 'No se ve a ninguna persona en la foto.'); }
+  catch (err) { if (yo === corrida) { $('baja').hidden = true; estado(err.message); } }
+}
 $('inVideo').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; detener(); const yo = nueva();
   try {
     await fu.grabacion(f); msg(''); andando(); pintar(); await preparar(); despierta(true);
     const ini = Date.now(); // la hora real de la grabación no se conoce aquí: queda como hora de revisión
     for (let s = 0; s < fu.duracion && yo === corrida; s += 1) { await fu.ir(s); await analizar(ini + s * 1000); if (yo === corrida) estado(`Grabación: ${Math.round(s)} de ${Math.round(fu.duracion)} s revisados.`); }
-    if (yo === corrida) { corrida++; $('bCam').hidden = false; $('bParar').hidden = true; estado('Grabación revisada. Las faltas quedaron en Incidencias.'); despierta(false); }
+    if (yo === corrida) { corrida++; estado('Grabación revisada. Las faltas quedaron en Incidencias.'); despierta(false); }
   } catch (err) { if (yo === corrida) { detener(); estado(err.message); } }
 };
 
@@ -111,12 +131,12 @@ function evidencia(p, ms, a, w, h) {
 async function incidencia(p, ms, a, w, h) {
   const v = { id: uid(), ms, areaId: a.id, area: a.nombre, falta: p.falta, foto: evidencia(p, ms, a, w, h), estado: 'abierta', accion: '', nota: '' };
   incs.unshift(v); try { await db.poner(v); } catch { toast('No se pudo guardar la incidencia: revisa el espacio del teléfono.'); }
-  $('aviso').innerHTML = `<b>Persona ${p.id}: falta ${esc(p.falta.join(' y '))}</b><br>${esc(a.nombre)} · ${fecha(ms)}<div class="row" style="margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="${wa(v)}">Avisar por WhatsApp</a></div>`; $('aviso').hidden = false;
+  $('aviso').innerHTML = `<a class="btn pri grow" target="_blank" rel="noopener" href="${wa(v)}">Avisar por WhatsApp</a>`; $('aviso').hidden = false;
   if (cfg.sonido) pitar(); cuantas();
 }
-const wa = v => `https://wa.me/${(cfg.supTel || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Digi-C: en ${v.area} hay una persona sin ${v.falta.join(' y ')}. ${fecha(v.ms)}.${cfg.supNombre ? ' Para: ' + cfg.supNombre : ''}`)}`;
+const wa = v => `https://wa.me/${(cfg.supTel || '').replace(/\D/g, '')}?text=${encodeURIComponent(`${cfg.planta || 'Digi-C'}: en ${v.area} hay una persona sin ${v.falta.join(' y ')}. ${fecha(v.ms)}.${cfg.supNombre ? ' Para: ' + cfg.supNombre : ''}`)}`;
 let au; function pitar() { try { au ||= new AudioContext(); const o = au.createOscillator(), v = au.createGain(); v.gain.value = .08; o.frequency.value = 880; o.connect(v).connect(au.destination); o.start(); o.stop(au.currentTime + .3); navigator.vibrate?.([200, 100, 200]); } catch { /* sin sonido */ } }
-const cuantas = () => { const n = incs.filter(i => i.estado === 'abierta').length; document.querySelector('[data-tab=incidencias]').textContent = 'Incidencias' + (n ? ` (${n})` : ''); };
+const cuantas = () => { const n = incs.filter(i => i.estado === 'abierta').length; marcar('incidencias', n); };
 const ACC = ['Se puso el equipo', 'Salió del área', 'Se le entregó equipo', 'Otra acción'];
 function verIncs() {
   const l = incs.filter(i => $('filtro').value === 'todas' || i.estado === 'abierta'); cuantas();
@@ -145,7 +165,7 @@ const pc = (a, b) => (b ? Math.round(a / b * 100) + '%' : 'Sin datos');
 function reporte() {
   const dia = $('dia').value || diaDe(), r = resumen(dia), rev = r.del.filter(i => i.estado !== 'abierta'), err = r.del.filter(i => i.estado === 'falsa').length, reales = r.del.filter(i => i.estado !== 'falsa');
   const hs = Object.keys(r.horas).map(Number), a = Math.min(6, ...hs), b = Math.max(18, ...hs);
-  $('rep').innerHTML = `<div><h2>Equipo de seguridad · ${diaTexto(dia)}</h2><p class="help">Revisiones hechas con cámara. Una persona que sale y vuelve a entrar puede contarse otra vez.</p></div>
+  $('rep').innerHTML = `<div>${cfg.logo ? `<img class="plogo" src="${cfg.logo}" alt="">` : ''}<h2>${cfg.planta ? esc(cfg.planta) + '. ' : ''}Equipo de seguridad, ${diaTexto(dia)}</h2><p class="help">Revisiones hechas con cámara. Una persona que sale y vuelve a entrar puede contarse otra vez.</p></div>
   <div class="kpis"><div class="kpi"><span>Cumplimiento</span><b>${pc(r.ok, r.tot)}</b><small>${r.ok} de ${r.tot} revisiones</small></div><div class="kpi"><span>Incidencias</span><b>${reales.length}</b><small>${r.del.filter(i => i.estado === 'abierta').length} por atender</small></div><div class="kpi"><span>Errores de la cámara</span><b>${err}</b><small>de ${rev.length} ya revisadas</small></div></div>
   ${r.filas.length ? `<div class="card"><h2>Por área</h2><div class="scroll"><table><thead><tr><th>Área</th><th class="num">Revisiones</th><th class="num">Con equipo</th><th class="num">Cumplimiento</th></tr></thead><tbody>${r.filas.map(f => `<tr><td>${esc(f.nombre)}</td><td class="num">${f.ok + f.mal}</td><td class="num">${f.ok}</td><td class="num"><b>${pc(f.ok, f.ok + f.mal)}</b></td></tr>`).join('')}</tbody></table></div></div>` : '<p class="card help">No hay revisiones guardadas de este día.</p>'}
   ${reales.length ? `<div class="card"><h2>Incidencias por hora</h2><div id="gh"></div></div><div class="card"><h2>Evidencia</h2><div class="fotos">${reales.map(i => `<figure><img src="${i.foto}" alt=""><figcaption><b>Falta ${esc(i.falta.join(' y '))}</b><br>${esc(i.area)} · ${fecha(i.ms)}<br>${i.estado === 'abierta' ? 'Por atender' : esc(i.accion)}</figcaption></figure>`).join('')}</div></div>` : ''}`;
@@ -168,6 +188,9 @@ function verAreas() {
 $('nuevaArea').onclick = () => { areas.push({ id: uid(), nombre: 'Área nueva', exige: ['casco', 'chaleco'] }); guardar(K + 'areas', areas); verAreas(); };
 $('area').onchange = () => { areaId = $('area').value; guardar(K + 'area', areaId); sigue = new Seguidor(); vivos = []; verAreas(); pintar(); if (fu.tipo === 'foto') { estado('Revisando…'); analizar(Date.now(), true).then(() => estado('')).catch(e => estado(e.message)); } else if (necesita() && fu.tipo) cargar('extra').catch(e => estado(e.message)); };
 for (const k of ['supNombre', 'supTel']) { $(k).value = cfg[k]; $(k).oninput = () => { cfg[k] = $(k).value.trim(); guardar(K + 'cfg', cfg); }; }
+const verPlanta = () => { $('planta').textContent = cfg.planta || 'Equipo de seguridad'; $('pLogo').hidden = $('xLogo').hidden = !cfg.logo; if (cfg.logo) $('pLogo').src = cfg.logo; }; $('pNombre').value = cfg.planta || ''; verPlanta();
+$('pNombre').oninput = () => { cfg.planta = $('pNombre').value.trim(); guardar(K + 'cfg', cfg); verPlanta(); }; $('bLogo').onclick = () => $('inLogo').click(); $('xLogo').onclick = () => { delete cfg.logo; guardar(K + 'cfg', cfg); verPlanta(); };
+$('inLogo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const im = new Image(); im.src = URL.createObjectURL(f); try { await im.decode(); } catch { return toast('No se pudo abrir el logo. Usa PNG o JPG.'); } const k = Math.min(1, 400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cfg.logo = c.toDataURL('image/png'); guardar(K + 'cfg', cfg); verPlanta(); };
 $('sonido').checked = cfg.sonido; $('sonido').onchange = () => { cfg.sonido = $('sonido').checked; guardar(K + 'cfg', cfg); };
 $('borrar').onclick = async () => { if (!confirm('¿Borrar todas las incidencias y los conteos de este dispositivo? No se puede deshacer.')) return; await db.vaciar(); Object.keys(localStorage).filter(k => k.startsWith(K + 'dia-')).forEach(k => localStorage.removeItem(k)); incs = []; cuantas(); toast('Listo, se borró todo.'); };
 

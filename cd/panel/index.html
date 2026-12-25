@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0D2F63">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Panel CD">
+<title>Compu Digital: panel</title>
+<link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
+</head><body>
+<header class="app"><div class="cd-logo"></div><b>Panel<small>Oficina</small></b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<main>
+ <div class="modo" id="modo" hidden><span><b>Estás viendo datos de ejemplo.</b> Las personas, los trabajos y las plantas son inventados.</span><button class="btn sm" id="bModo">Usar mis datos</button></div>
+ <section data-vista="tienda">
+  <div class="tit"><h1>Tienda</h1><div class="row"><button class="btn" id="bPlano">Subir plano</button><button class="btn pri" id="nCam">Agregar cámara</button></div></div><input type="file" id="inPlano" accept="image/*" hidden>
+  <div class="mesa">
+   <div class="col"><div class="plano" id="plano"><canvas id="lz" width="1280" height="720"></canvas><div id="pins"></div></div>
+    <div class="row top"><span class="help" id="hora"></span><button class="btn link" id="bPausa" hidden>Pausar</button></div>
+    <div id="cifras" class="kpis"></div></div>
+   <aside class="col"><div id="atender"></div><div id="ficha" class="ficha" hidden></div><div class="card"><h2>Cámaras</h2><div id="cams"></div></div></aside>
+  </div>
+ </section>
+ <section data-vista="instaladores" hidden>
+  <div class="tit"><h1>Instaladores</h1><div class="row"><button class="btn" id="bRec">Recibir evidencia</button><button class="btn pri" id="nJob">Asignar trabajo</button></div></div><input type="file" id="inRec" accept=".json,application/json" hidden>
+  <div id="jobs"></div>
+  <div class="card"><div class="row top"><h2>Tu equipo</h2><button class="btn sm" id="nTec">Agregar técnico</button></div><div id="tecs"></div></div>
+ </section>
+ <section data-vista="plantas" hidden>
+  <div class="tit"><h1>Plantas</h1><button class="btn pri" id="nPla">Agregar planta</button></div>
+  <p class="help ancho">Cada planta recibe su propia app de equipo de seguridad, con su nombre y lo que exige en cada área. Mándale el enlace y la instala en su celular.</p>
+  <div id="plas" class="plas"></div>
+ </section>
+ <section data-vista="ajustes" hidden>
+  <h1>Ajustes</h1>
+  <div class="card"><h2>Tu contacto</h2><p class="help">Llega con cada trabajo, para que el técnico te pida revisión.</p><div class="g2"><label class="f">Supervisor<input id="aSup"></label><label class="f">WhatsApp con lada<input id="aTel" inputmode="tel" placeholder="52 877 000 0000"></label></div></div>
+  <div class="card"><h2>Datos</h2><p class="help">Todo se guarda en este navegador. Para que varias personas vean lo mismo, y para tener el video en vivo del grabador, hace falta conectar un servidor. Eso todavía no está incluido.</p><div class="row"><button class="btn" id="bEj"></button><button class="btn" id="bResp">Guardar respaldo</button><button class="btn" id="bRest">Abrir respaldo</button><input type="file" id="inRest" accept=".json,application/json" hidden></div></div>
+ </section>
+</main>
+<nav class="tabs"><button data-tab="tienda" aria-selected="true">Tienda</button><button data-tab="instaladores">Instaladores</button><button data-tab="plantas">Plantas</button><button data-tab="ajustes">Ajustes</button></nav>
+<div id="modal" class="modal" hidden></div>
+<script src="../comun/logo.js"></script><script type="module" src="app.js"></script>
+</body></html>

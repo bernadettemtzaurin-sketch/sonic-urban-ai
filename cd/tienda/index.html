@@ -1,23 +1,25 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0D2F63">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="CEREBRO">
 <title>CEREBRO · Tienda</title>
 <link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous" defer></script>
 </head><body>
-<header class="app"><div class="cd-logo"></div><b>CEREBRO<br>Tienda</b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<header class="app"><div class="cd-logo"></div><b>CEREBRO<small>Cámaras de la tienda</small></b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
 <main>
  <div class="filtro noprint"><label class="f">Cámara<select id="cam"></select></label><label class="f">Día<input type="date" id="dia"></label></div>
- <p class="note w" id="esSim" hidden><b>Simulación.</b> Son personas inventadas, para ver cómo funciona. Elige tu cámara arriba para medir la tienda real.</p>
+ <p class="note w" id="esSim" hidden><b>Simulación.</b> Son personas inventadas, para ver cómo funciona.</p>
 
  <section data-vista="camara">
-  <div class="stage vacio" id="stage"><video id="video" playsinline muted></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg"></div></div>
-  <div class="row" id="ctlSim"><button id="sPlay" class="btn pri grow">Ver la simulación</button><button id="sFin" class="btn grow">Simular el día completo</button></div>
-  <div class="row" id="ctlCam"><button id="bCam" class="btn pri grow">Abrir cámara</button><button id="bVideo" class="btn grow">Analizar grabación</button><input id="inVideo" type="file" accept="video/*" hidden></div>
-  <button id="bParar" class="btn" hidden>Detener</button>
+  <div class="stage vacio" id="stage"><video id="video" playsinline muted></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg"></div>
+   <div class="inicio"><button id="bCam" class="btn abre">Abrir cámara</button><p id="invita"></p><div class="row"><button id="bVideo" class="btn">Usar grabación</button><button id="bSim" class="btn">Ver simulación</button></div></div>
+   <div class="sobre"><button id="bParar" class="btn sm" hidden>Cerrar</button></div></div>
+  <input id="inVideo" type="file" accept="video/*" hidden><div class="baja" id="baja" hidden><i></i></div><div id="ayuda" class="ayuda" role="alert" hidden></div>
+  <div class="row" id="ctlSim"><button id="sPlay" class="btn pri grow">Ver la simulación</button><button id="sFin" class="btn grow">Simular el día completo</button><button id="sCam" class="btn grow">Usar mi cámara</button></div>
+  <button id="bOtra" class="btn" hidden>Volver a descargar la detección</button>
   <form class="card" id="fGrab" hidden><h2>¿Cuándo empieza la grabación?</h2><p class="help">Así cada persona se cuenta en su hora real.</p><label class="f">Fecha y hora de inicio<input type="datetime-local" id="gIni" required step="1"></label><div class="row"><button class="btn pri">Analizar</button><button type="button" class="btn" id="gNo">Cancelar</button></div></form>
   <label class="f" id="wCual" hidden>Entrada de video<select id="cual"></select></label>
   <p class="help" id="estado" role="status"></p>

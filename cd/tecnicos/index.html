@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0D2F63">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="CD Campo">
 <title>CD Campo · Técnicos</title>
 <link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous" defer></script>
 </head><body>
-<header class="app"><div class="cd-logo"></div><b>CD Campo<br>Técnicos</b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<header class="app"><div class="cd-logo"></div><b>CD Campo<small>Instaladores</small></b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
 <main>
- <section data-vista="trabajos"><div class="row top"><h1>Trabajos</h1><button class="btn pri" data-ir="nuevo">Nuevo trabajo</button></div><div id="lista" class="lista"></div></section>
+ <section data-vista="trabajos"><div id="asignado" class="card asignado" hidden></div><div class="row top"><h1>Trabajos</h1><button class="btn pri" data-ir="nuevo">Nuevo trabajo</button></div><div id="lista" class="lista"></div></section>
  <section data-vista="nuevo" hidden><h1>Nuevo trabajo</h1>
   <form id="fN" class="card"><label class="f">Tipo de instalación<select id="nS"></select></label><p class="help" id="nD"></p>
    <div class="g2"><label class="f">Cliente o planta<input id="nC" required></label><label class="f">Orden de trabajo<input id="nO"></label><label class="f">Técnico responsable<input id="nT" required></label><label class="f">Supervisor<input id="nSup"></label><label class="f">WhatsApp del supervisor<input id="nTel" inputmode="tel" placeholder="52 877 000 0000"></label><label class="f">Área o ubicación<input id="nA"></label></div>
    <button class="btn pri">Empezar</button></form></section>
  <section data-vista="trabajo" hidden><div id="job" class="pila"></div></section>
- <section data-vista="reporte" hidden><div class="row noprint"><button class="btn pri" id="rPdf">Guardar PDF</button><button class="btn" id="rJson">Guardar evidencia</button><button class="btn" id="rVolver">Volver</button></div><article id="rep" class="rep"></article></section>
+ <section data-vista="reporte" hidden><div class="row noprint"><button class="btn pri" id="rPdf">Guardar PDF</button><button class="btn pri" id="rEnv">Enviar evidencia a la oficina</button><button class="btn" id="rJson">Guardar evidencia</button><button class="btn" id="rVolver">Volver</button></div><article id="rep" class="rep"></article></section>
  <section data-vista="verificar" hidden><h1>Verificar evidencia</h1><div class="card"><p class="help">Abre el archivo de evidencia de un trabajo cerrado. La app revisa si alguien cambió una foto, una medición o la firma después del cierre. Compara también el folio con el del PDF que tiene el cliente.</p><button class="btn pri" id="vB">Abrir archivo de evidencia</button><input type="file" id="vF" accept=".json,application/json" hidden><div id="vR" role="status"></div></div></section>
 </main>
 <nav class="tabs"><button data-tab="trabajos" aria-selected="true">Trabajos</button><button data-tab="nuevo">Nuevo</button><button data-tab="verificar">Verificar</button></nav>

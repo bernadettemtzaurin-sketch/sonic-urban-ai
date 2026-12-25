@@ -1,0 +1,30 @@
+main{max-width:1320px}
+@media(min-width:900px){ /* en computadora, el menú va al lado */
+ body{padding:0 0 24px 108px}.tabs{top:62px;right:auto;width:108px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:12px 0}
+ .tabs button{flex:none;max-width:none;min-height:76px;border-top:0;border-left:4px solid transparent}.tabs button[aria-selected=true]{border-left-color:var(--red);background:var(--bg)}
+ header.app{margin-left:-108px}main{padding:22px 26px}h1{font-size:28px}}
+.tit{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ancho{max-width:64ch}
+.modo{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.col{display:grid;gap:14px;align-content:start;min-width:0}.col>*{min-width:0}
+.mesa{display:grid;gap:16px}@media(min-width:1080px){.mesa{grid-template-columns:minmax(0,1fr) 372px}}
+.plano{position:relative;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--line)}.plano canvas{display:block;width:100%;height:auto}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;cursor:grab;touch-action:none;display:grid;place-items:center}
+.pin i{width:26px;height:26px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 1px 5px rgba(13,47,99,.45);color:#fff;font:700 12px/20px var(--f);text-align:center;font-style:normal}
+.pin.revisar i{background:var(--red)}.pin.pendiente i{background:#fff;color:var(--mut);border:2px dashed var(--mut);line-height:22px;box-shadow:none}.pin.sel i{outline:3px solid var(--blue);outline-offset:2px}
+.kpis#cifras{grid-template-columns:repeat(4,1fr)}@media(max-width:560px){.kpis#cifras{grid-template-columns:1fr 1fr}}
+#atender{display:grid;gap:8px}.toca{width:100%;text-align:left;border:0;border-radius:8px;background:var(--red);color:#fff;padding:14px 16px;font:500 14px/1.4 var(--f);display:block}.toca b{display:block;font-size:17px}.toca .btn{margin-top:10px;border-color:#fff}
+.bien{border-radius:8px;background:var(--okbg);color:#0E5230;padding:14px 16px;font-weight:600}
+.lin{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.lin:first-child{border-top:0}
+.lin .no{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}.lin .no.revisar{background:var(--red)}.lin .no.pendiente{background:#fff;color:var(--mut);border:2px dashed var(--mut)}
+.lin span.help{display:block;line-height:1.35}
+.ficha{background:#fff;border:2px solid var(--navy);border-radius:8px;padding:16px;display:grid;gap:12px}.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}.ficha dt{color:var(--mut)}.ficha dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.grupo{margin-bottom:20px}.grupo h2{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}.grupo h2 span{color:var(--mut);font-weight:500}
+.job{background:#fff;border:1px solid var(--line);border-bottom-width:0;padding:14px 16px;display:grid;gap:10px;align-items:center}.job:last-child{border-bottom-width:1px;border-radius:0 0 8px 8px}.job:nth-of-type(1){border-radius:8px 8px 0 0}.job:only-of-type{border-radius:8px}
+@media(min-width:900px){.job{grid-template-columns:1.25fr .8fr 1.3fr auto}}
+.job p{line-height:1.35}
+/* un tramo por cada paso de la instalación */
+.tira{display:flex;gap:3px;margin-bottom:5px}.tira i{flex:1;height:14px;border-radius:2px;background:#D9E0EA}.tira .ok{background:var(--ok)}.tira .obs{background:#D08A1C}.tira .mal{background:var(--red)}.tira .curso{background:#8FB2DE}
+#jobs .row{justify-content:flex-start}
+.plas{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.pla{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:grid;align-content:start}.pla header{background:var(--navy);color:#fff;padding:16px;border-bottom:5px solid var(--red)}.pla header p{color:#C9D6EA;font-size:14px}.pla>div{padding:14px 16px;display:grid;gap:12px}
+.pla table td:first-child{font-weight:600}
+.dlg h2{font-size:20px}.eqs{display:flex;flex-wrap:wrap;gap:0 16px;grid-column:1/-1}.arx{border-top:1px solid var(--line);padding-top:10px}

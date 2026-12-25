@@ -1,32 +1,32 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0D2F63">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Digi-C">
 <title>Digi-C · Equipo de seguridad</title>
 <link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous" defer></script>
 </head><body>
-<header class="app"><div class="cd-logo"></div><b>Digi-C<br>Seguridad</b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<header class="app"><div class="cd-logo"></div><b>Digi-C<small id="planta">Equipo de seguridad</small></b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
 <main>
- <section data-vista="revisar">
-  <label class="f">Área que se revisa<select id="area"></select></label>
-  <div id="exige" class="row"></div>
-  <div class="stage vacio" id="stage"><video id="video" playsinline muted></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg">Abre la cámara o elige una foto para revisar</div></div>
-  <div class="row">
-   <button id="bCam" class="btn pri grow">Abrir cámara</button><button id="bParar" class="btn grow" hidden>Detener</button>
-   <button id="bFoto" class="btn">Foto</button><button id="bVideo" class="btn">Grabación</button>
+ <section data-vista="revisar" class="mira">
+  <div class="col">
+   <div class="stage vacio" id="stage"><video id="video" playsinline muted autoplay></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg"></div>
+    <div class="inicio"><button id="bCam" class="btn abre">Abrir cámara</button><p id="invita">Apunta a una o varias personas. Te digo si traen el equipo que pide el área.</p><div class="row"><button id="bFoto" class="btn">Usar una foto</button><button id="bVideo" class="btn">Usar grabación</button></div></div>
+    <div class="sobre"><button id="bGira" class="btn sm" hidden>Voltear</button><button id="bParar" class="btn sm" hidden>Cerrar</button></div></div>
    <input id="inFoto" type="file" accept="image/*" hidden><input id="inVideo" type="file" accept="video/*" hidden>
+   <div class="baja" id="baja" hidden><i></i></div><p class="help" id="estado" role="status"></p><button id="bOtra" class="btn" hidden>Volver a descargar la detección</button>
+   <div id="ayuda" class="ayuda" role="alert" hidden></div>
+   <label class="f" id="wCam" hidden>Cámara<select id="cual"></select></label>
   </div>
-  <label class="f" id="wCam" hidden>Cámara<select id="cual"></select></label>
-  <p class="help" id="estado" role="status"></p>
-  <div class="kpis cuatro">
-   <div class="kpi"><span>Personas</span><b id="kP">0</b></div><div class="kpi"><span>Con equipo</span><b id="kOk">0</b></div>
-   <div class="kpi"><span>Les falta</span><b id="kMal">0</b></div><div class="kpi"><span>No se distingue</span><b id="kNo">0</b></div>
+  <div class="col">
+   <div id="veredicto" class="veredicto" role="status" hidden></div>
+   <div id="aviso" class="row" hidden></div>
+   <div id="personas" class="personas"></div>
+   <div class="card"><label class="f">Área que se revisa<select id="area"></select></label><div id="exige" class="row"></div></div>
+   <div class="card" id="cEj"><h2>Prueba con estas fotos</h2><div class="ejs"><button data-ej="completo"><img src="ejemplos/completo.jpg" alt="Personas en obra"></button><button data-ej="sin"><img src="ejemplos/sin.jpg" alt="Dos personas junto a una máquina"></button><button data-ej="grupo"><img src="ejemplos/grupo.jpg" alt="Grupo en obra"></button></div><p class="help">No se guardan en el reporte. Fotos: Roboflow Universe, CC BY 4.0.</p></div>
   </div>
-  <div id="aviso" class="note bad" role="alert" hidden></div>
-  <div id="personas" class="personas"></div>
  </section>
  <section data-vista="incidencias" hidden>
   <div class="row top"><h1>Incidencias</h1><select id="filtro" style="width:auto"><option value="abiertas">Por atender</option><option value="todas">Todas</option></select></div>
@@ -39,6 +39,7 @@
  </section>
  <section data-vista="ajustes" hidden>
   <h1>Ajustes</h1>
+  <div class="card"><h2>Planta</h2><div class="g2"><label class="f">Nombre de la empresa o planta<input id="pNombre" placeholder="Aparece arriba y en el reporte"></label><div class="f"><b class="lb">Logo para el reporte</b><div class="row"><img id="pLogo" alt="Logo de la planta" hidden><button class="btn" id="bLogo">Elegir logo</button><button class="btn link" id="xLogo" hidden>Quitar</button></div></div></div><input type="file" id="inLogo" accept="image/*" hidden></div>
   <div class="card"><h2>Qué se exige en cada área</h2><div id="areas"></div><button id="nuevaArea" class="btn">Agregar área</button></div>
   <div class="card"><h2>A quién se avisa</h2>
    <div class="g2"><label class="f">Supervisor<input id="supNombre"></label><label class="f">WhatsApp con lada<input id="supTel" inputmode="tel" placeholder="52 877 000 0000"></label></div>

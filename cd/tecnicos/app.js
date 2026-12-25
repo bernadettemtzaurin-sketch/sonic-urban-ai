@@ -1,11 +1,11 @@
 // CD Campo: documenta cada instalación y la revisa mientras se hace. Todo se guarda en el teléfono.
 import { $, esc, fecha, uid, leer, guardar, base, toast, pestanas, descargar, instalable } from '../comun/util.js';
+import { sha, sello, folio, revisarSello, delEnlace } from '../comun/sello.js';
 import { casco } from '../comun/epp.js';
 import { SERVICIOS, CALC, calcular, revisar, listo, medida, celda } from './servicios.js';
 
 const db = base('cd-tecnicos', 'trabajos'), K = 'cd-tec-'; let J = null, abierto = 0, cola = Promise.resolve();
 const guarda = () => { const v = J; cola = cola.then(() => db.poner(v)).catch(() => toast('No se guardó: libera espacio en el teléfono.')); return cola; };
-const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const avance = j => { const r = j.pasos.map((d, i) => revisar(d, j.s[i])); return { n: r.filter(listo).length, t: r.length, mal: r.filter(x => x.s === 'mal').length }; };
 const ir = pestanas(k => { if (k === 'trabajos') lista(); });
 const mostrar = k => { ir(k); document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === (k === 'trabajo' || k === 'reporte' ? 'trabajos' : k))); };
@@ -137,15 +137,12 @@ async function pedir(i) {
 }
 
 // ── cierre, sello y reporte ──
-const orden = v => (Array.isArray(v) ? v.map(orden) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, orden(v[k])])) : v);
-const sello = async j => { const { sello: _, ...r } = j; return sha(JSON.stringify(orden(r))); };
 async function cerrar() {
   const a = avance(J); if (!J.recibe.trim() || !J.firma) return toast('Falta el nombre de quien recibe o su firma.');
   if (a.n < a.t && !confirm(`${a.t - a.n} pasos no están completos. El reporte lo va a decir. ¿Cerrar de todos modos?`)) return;
   if (!confirm('Al cerrar ya no se puede modificar. ¿Continuar?')) return;
   await cola; J.fin = Date.now(); J.sello = await sello(J); await guarda(); reporte();
 }
-const folio = s => s.slice(0, 16).toUpperCase().match(/.{4}/g).join('-');
 function reporte() {
   const a = avance(J), P = J.pasos.map((d, i) => ({ d, s: J.s[i], r: revisar(d, J.s[i]) })), obs = P.filter(p => p.r.s !== 'ok' || p.s.salto), nf = P.reduce((n, p) => n + Object.keys(p.s.fotos).length, 0);
   $('rep').innerHTML = `<div class="cd-logo">${typeof CD_LOGO !== 'undefined' ? CD_LOGO.replaceAll('id="g"', 'id="gr"').replaceAll('url(#g)', 'url(#gr)') : ''}</div><div><h1>Reporte de instalación</h1><p>${esc(J.nombre)}${J.ejemplo ? ' · <b>EJEMPLO, no es un trabajo real</b>' : ''}</p></div>
@@ -161,10 +158,15 @@ function reporte() {
 }
 $('rPdf').onclick = () => print(); $('rVolver').onclick = () => mostrar('trabajos');
 $('rJson').onclick = () => descargar(`evidencia-${(J.orden || J.id).replace(/[^\w-]+/g, '-')}.json`, JSON.stringify(J), 'application/json');
+$('rEnv').onclick = async () => {
+  const n = `evidencia-${(J.orden || J.id).replace(/[^\w-]+/g, '-')}.json`, f = new File([JSON.stringify(J)], n, { type: 'application/json' }), t = `Evidencia de ${J.cliente}. Folio ${folio(J.sello)}.`;
+  try { if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f], text: t }); } catch (e) { if (e.name === 'AbortError') return; }
+  $('rJson').click(); toast('Este navegador no comparte archivos. Lo guardé en Descargas: mándalo a la oficina.');
+};
 $('vB').onclick = () => $('vF').click();
 $('vF').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; let t;
-  try { const j = JSON.parse(await f.text()); if (!j.sello || !Array.isArray(j.s)) throw 0; const ok = await sello(j) === j.sello; const malas = []; for (const [i, s] of j.s.entries()) for (const p of Object.values(s.fotos || {})) if (await sha(p.d) !== p.sha) malas.push(j.pasos[i].t); t = ok && !malas.length ? `<div class="note ok"><b>Sin cambios desde el cierre</b><br>${esc(j.cliente)} · ${esc(j.nombre)} · ${fecha(j.fin)}<br>Folio: <span class="folio">${folio(j.sello)}</span><br>Compáralo con el folio del PDF del cliente.</div>` : `<div class="note bad"><b>El archivo fue modificado después del cierre</b><br>${malas.length ? 'Foto cambiada en: ' + esc([...new Set(malas)].join(', ')) : 'Cambió un dato, una medición o la firma.'}</div>`; } catch { t = '<div class="note w">Ese archivo no es una evidencia de CD Campo.</div>'; }
+  try { const j = JSON.parse(await f.text()), malas = await revisarSello(j); t = !malas.length ? `<div class="note ok"><b>Sin cambios desde el cierre</b><br>${esc(j.cliente)} · ${esc(j.nombre)} · ${fecha(j.fin)}<br>Folio: <span class="folio">${folio(j.sello)}</span><br>Compáralo con el folio del PDF del cliente.</div>` : `<div class="note bad"><b>El archivo fue modificado después del cierre</b><br>${Array.isArray(malas) ? 'Foto cambiada en: ' + esc(malas.join(', ')) : 'Cambió un dato, una medición o la firma.'}</div>`; } catch { t = '<div class="note w">Ese archivo no es una evidencia de CD Campo.</div>'; }
   $('vR').innerHTML = t;
 };
 
@@ -176,4 +178,13 @@ async function ejemplo() {
   j.s[1].med.km = '0.42'; j.s[2].filas = [['1 azul', '0.04'], ['2 naranja', '0.06'], ['3 verde', '0.03'], ['4 café', '0.08']].map(([h, db]) => ({ h, db })); j.s[2].reviso = 'Supervisor de ejemplo'; j.s[4].calc = { km: '0.42', a: '0.5', fus: '2', con: '2', med: '1.38' }; j.s[5].med.ev = '0.08'; j.hall = [{ t: 'Registro 3 sin tapa; el cliente la repone', ok: false, en: j.ini }];
   const c = document.createElement('canvas'); c.width = 900; c.height = 300; const x = c.getContext('2d'); x.font = 'italic 80px cursive'; x.fillStyle = '#14213D'; x.fillText('Ejemplo', 260, 180); j.firma = c.toDataURL(); j.fin = Date.now(); j.sello = await sello(j); await db.poner(j); J = j; reporte();
 }
-instalable($('instalar')); lista();
+// ── trabajo que manda la oficina desde el panel ──
+async function recibir() {
+  const v = new URLSearchParams(location.hash.slice(1)).get('ver'), a = delEnlace('trabajo'); if (!v && !a) return; history.replaceState(null, '', location.pathname);
+  if (v) { J = await db.uno(v); if (J?.fin) reporte(); else if (J) { abierto = Math.max(0, J.pasos.findIndex((d, i) => !listo(revisar(d, J.s[i])))); mostrar('trabajo'); pintar(); } return; }
+  const s = Object.hasOwn(SERVICIOS, a.k) && SERVICIOS[a.k], tx = x => String(x ?? '').slice(0, 200); if (!s || !/^[\w-]{4,40}$/.test(a.id || '')) return toast('Ese enlace de trabajo no está completo. Pídelo otra vez.');
+  const ya = await db.uno(a.id), c = $('asignado'); c.hidden = false;
+  c.innerHTML = `<h2>${ya ? 'Este trabajo ya lo tienes' : 'Te asignaron un trabajo'}</h2><p><b>${esc(tx(a.c))}</b><br>${esc(s.n)}${a.a ? '<br>' + esc(tx(a.a)) : ''}${a.d ? '<br>Fecha: ' + esc(tx(a.d)) : ''}</p>${a.x ? `<p class="help">${esc(tx(a.x))}</p>` : ''}<button class="btn pri" id="bAs">${ya ? 'Abrir' : 'Empezar'}</button>`;
+  $('bAs').onclick = async () => { J = ya || crear(a.k, { id: a.id, cliente: tx(a.c), orden: tx(a.o), tec: tx(a.t), sup: tx(a.s), tel: tx(a.w), area: tx(a.a), camId: a.cam ? tx(a.cam) : undefined }); c.hidden = true; if (J.fin) return reporte(); abierto = 0; await guarda(); navigator.storage?.persist?.(); mostrar('trabajo'); pintar(); };
+}
+instalable($('instalar')); await lista(); recibir(); addEventListener('hashchange', recibir);

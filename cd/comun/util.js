@@ -24,8 +24,13 @@ export function toast(t) {
   if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); document.body.append(e); }
   e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true; }, 3600);
 }
+const IC = {
+  revisar: '<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="3.5"/>', camara: '<path d="M3 7l13-3 2 6-13 4zM8 13v5H3M18 8l3 1-1 3"/>', incidencias: '<path d="M12 4l9 16H3zM12 10v4M12 17v.01"/>', reporte: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>', ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  hoy: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', flujo: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3.5 3.5 0 000-7H9a3 3 0 010-6h7"/>', horarios: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>', trabajos: '<path d="M4 7h16v13H4zM9 7V4h6v3M4 13h16"/>', nuevo: '<path d="M12 5v14M5 12h14"/>', verificar: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
+  tienda: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>', instaladores: '<path d="M14.5 5.500a4 4 0 00-5 5L4 16l4 4 5.5-5.500a4 4 0 005-5L16 12l-4-4z"/>', plantas: '<path d="M3 20V9l6 4V9l6 4V4h5v16zM7 17h2M13 17h2"/>' };
+export function marcar(k, n) { const b = document.querySelector(`[data-tab=${k}]`); b.querySelector('em')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em aria-label="${n} por atender">${n}</em>`); }
 export function pestanas(alCambiar) {
-  const bs = [...document.querySelectorAll('[data-tab]')];
+  const bs = [...document.querySelectorAll('[data-tab]')]; bs.forEach(b => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[b.dataset.tab] || ''}</svg><span>${b.textContent}</span>`; });
   const ir = k => { bs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k)); document.querySelectorAll('[data-vista]').forEach(v => { v.hidden = v.dataset.vista !== k; }); scrollTo(0, 0); alCambiar?.(k); };
   bs.forEach(b => { b.onclick = () => ir(b.dataset.tab); });
   return ir;

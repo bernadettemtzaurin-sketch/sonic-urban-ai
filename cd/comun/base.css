@@ -64,3 +64,4 @@ details>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;alig
 @media(max-width:430px){header.app .cd-logo{width:120px}.kpis{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff;padding:0}.noprint,header.app,.tabs,.toast{display:none!important}main{max-width:none;padding:0}.card,.kpi{break-inside:avoid}}
+.pill{line-height:1.5}td .pill{white-space:nowrap}

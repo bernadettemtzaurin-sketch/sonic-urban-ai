@@ -99,7 +99,7 @@ $('fGrab').onsubmit = async e => {
   $('fGrab').hidden = true; dia = diaDe(ini); $('dia').value = dia; const yo = await nuevo();
   try { estado(PREP); await modelo(); despierta(true); const t0 = Date.now(), D = fu.duracion;
     for (let s = 0; s < D && yo === corrida; s += .5) { await fu.ir(s); await mirar(ini + s * 1000, yo); const f = (Date.now() - t0) / (s + .5) * (D - s) / 60000; if (yo === corrida) estado(`${Math.round(s / D * 100)}% analizado. Faltan unos ${Math.max(1, Math.round(f))} min.`); }
-    if (yo === corrida) { await detener(); toast('Grabación analizada'); ir('hoy'); }
+    if (yo === corrida) { await detener(); estado('Grabación analizada. El resultado está en Día.'); ir('hoy'); }
   } catch (err) { if (yo === corrida) { await detener(); estado(err.message); } }
 };
 

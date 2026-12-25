@@ -1,0 +1,12 @@
+.kpis.cuatro{grid-template-columns:repeat(4,1fr)}
+.personas{display:grid;gap:8px}
+.per{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lista{display:grid;gap:12px}
+.inc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:132px 1fr;gap:12px}
+.inc .im{border:0;padding:0;background:#0D1526;border-radius:10px;overflow:hidden;cursor:zoom-in;height:112px}.inc img{width:100%;height:100%;object-fit:cover;display:block}
+.inc>div{display:grid;gap:6px;align-content:start}
+.areaf{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}.areaf:first-child{border:0;padding-top:0}
+.areaf .eq{display:flex;flex-wrap:wrap;gap:0 18px}
+.rep{display:grid;gap:14px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.fotos figure{margin:0;font-size:13px;break-inside:avoid}.fotos img{width:100%;border-radius:8px;display:block}
+@media(max-width:430px){.kpis.cuatro{gap:6px}.kpis.cuatro .kpi{padding:8px}.kpis.cuatro .kpi span{font-size:12px}.kpis.cuatro{grid-template-columns:repeat(4,minmax(0,1fr))}.inc{grid-template-columns:104px 1fr}}

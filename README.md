@@ -2,6 +2,9 @@
 
 Cámara → percepción con IA → eventos urbanos → GPS. Solo percepción: no controla el vehículo ni toca el CAN bus.
 
+## Apps de Compu Digital (`cd/`)
+Tres PWA que comparten `cd/comun/`: `cd/seguridad/` (Digi-C, equipo de protección por área), `cd/tienda/` (CEREBRO, entradas, fila, cajas, recorridos y horarios) y `cd/tecnicos/` (CD Campo, instalaciones documentadas). Todo corre y se guarda en el dispositivo; usan los modelos de `planta/modelos/`. Al cambiar una app, sube `VERSION` en su `sw.js`. Los procesos y límites de `cd/tecnicos/servicios.js` los debe validar Compu Digital.
+
 ## Arquitectura
 `camera.js` (cámara trasera) → `yolo.js` (YOLO26 en ONNX Runtime Web) + `ocr.js` (Tesseract.js) → `sonic-engine.js` (reglas) → `events.js` (evento estándar, deduplicación, bitácora) + `gps.js`. Todo se configura en `SONIC_CONFIG` al inicio de `app.js`.
 

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Digi-C">
+<title>Digi-C · Equipo de seguridad</title>
+<link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous" defer></script>
+</head><body>
+<header class="app"><div class="cd-logo"></div><b>Digi-C<br>Seguridad</b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<main>
+ <section data-vista="revisar">
+  <label class="f">Área que se revisa<select id="area"></select></label>
+  <div id="exige" class="row"></div>
+  <div class="stage vacio" id="stage"><video id="video" playsinline muted></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg">Abre la cámara o elige una foto para revisar</div></div>
+  <div class="row">
+   <button id="bCam" class="btn pri grow">Abrir cámara</button><button id="bParar" class="btn grow" hidden>Detener</button>
+   <button id="bFoto" class="btn">Foto</button><button id="bVideo" class="btn">Grabación</button>
+   <input id="inFoto" type="file" accept="image/*" hidden><input id="inVideo" type="file" accept="video/*" hidden>
+  </div>
+  <label class="f" id="wCam" hidden>Cámara<select id="cual"></select></label>
+  <p class="help" id="estado" role="status"></p>
+  <div class="kpis cuatro">
+   <div class="kpi"><span>Personas</span><b id="kP">0</b></div><div class="kpi"><span>Con equipo</span><b id="kOk">0</b></div>
+   <div class="kpi"><span>Les falta</span><b id="kMal">0</b></div><div class="kpi"><span>No se distingue</span><b id="kNo">0</b></div>
+  </div>
+  <div id="aviso" class="note bad" role="alert" hidden></div>
+  <div id="personas" class="personas"></div>
+ </section>
+ <section data-vista="incidencias" hidden>
+  <div class="row top"><h1>Incidencias</h1><select id="filtro" style="width:auto"><option value="abiertas">Por atender</option><option value="todas">Todas</option></select></div>
+  <div id="lista" class="lista"></div>
+ </section>
+ <section data-vista="reporte" hidden>
+  <div class="row top noprint"><h1>Reporte del día</h1><label class="f">Día<input id="dia" type="date"></label></div>
+  <div id="rep" class="rep"></div>
+  <div class="row noprint"><button id="bPdf" class="btn pri">Guardar PDF</button><button id="bCsv" class="btn">Descargar CSV</button></div>
+ </section>
+ <section data-vista="ajustes" hidden>
+  <h1>Ajustes</h1>
+  <div class="card"><h2>Qué se exige en cada área</h2><div id="areas"></div><button id="nuevaArea" class="btn">Agregar área</button></div>
+  <div class="card"><h2>A quién se avisa</h2>
+   <div class="g2"><label class="f">Supervisor<input id="supNombre"></label><label class="f">WhatsApp con lada<input id="supTel" inputmode="tel" placeholder="52 877 000 0000"></label></div>
+   <label class="chk"><input type="checkbox" id="sonido">Sonido y vibración al detectar una falta</label>
+   <p class="help">El aviso suena en este dispositivo y deja listo el mensaje de WhatsApp. Para que llegue solo al supervisor hace falta conectar un servidor, dentro de la planta o fuera, según su política.</p></div>
+  <div class="card"><h2>Qué guarda</h2><p class="help">Todo el análisis corre en este dispositivo. Solo se guarda la foto de cada incidencia, con las caras difuminadas, y el conteo por hora. No reconoce identidades.</p>
+   <div class="row"><button id="borrar" class="btn">Borrar todo lo guardado</button></div></div>
+  <details class="card"><summary>Qué detecta y con qué licencia</summary>
+   <p class="help"><b>Casco y chaleco:</b> RF-DETR, licencia Apache 2.0. Se puede vender sin pagar licencia.</p>
+   <p class="help"><b>Lentes, guantes y cubrebocas:</b> YOLOv8m, licencia AGPL-3.0. Sirve para probar; para venderlo cerrado se paga licencia a Ultralytics o se entrena un modelo propio. Son objetos pequeños: solo marca falta cuando el modelo ve claramente que no están. Si no se distingue, lo dice.</p>
+   <p class="help">Es un apoyo para el supervisor, no sustituye la revisión de Seguridad e Higiene. Antes de usarlo en una planta hay que medir sus aciertos con las cámaras y el equipo de esa planta.</p></details>
+ </section>
+</main>
+<nav class="tabs"><button data-tab="revisar" aria-selected="true">Revisar</button><button data-tab="incidencias">Incidencias</button><button data-tab="reporte">Reporte</button><button data-tab="ajustes">Ajustes</button></nav>
+<div id="modal" class="modal" hidden></div>
+<script src="../comun/logo.js"></script><script type="module" src="app.js"></script>
+</body></html>

@@ -119,7 +119,7 @@ export class RFDetrPPE {
       const hs = parts.map((d, i) => [i, d]).filter(([i, d]) => d.label === 'head' && !used.has(i) && inside(ctr(d.box), p.box, 0, 0.35));
       const vs = parts.map((d, i) => [i, d]).filter(([i, d]) => d.label === 'vest' && !used.has(i) && inside(ctr(d.box), p.box, 0.15, 0.75));
       const wk = { box: [p.box[0], p.box[1], p.box[0] + p.box[2], p.box[1] + p.box[3]], conf: p.score, helmet: 'unknown', vest: 'unknown' };
-      if (hs.length) { const [i, d] = hs.reduce((a, b) => b[1].score > a[1].score ? b : a); used.add(i); wk.helmet = d.p_helmet >= 0.5 ? 'on' : 'off'; }
+      if (hs.length) { const [i, d] = hs.reduce((a, b) => b[1].score > a[1].score ? b : a); used.add(i); wk.helmet = d.p_helmet >= 0.5 ? 'on' : 'off'; wk.p_helmet = d.p_helmet; }
       if (vs.length) { const [i] = vs.reduce((a, b) => b[1].score > a[1].score ? b : a); used.add(i); wk.vest = 'on'; }
       else if (p.box[3] >= 64 && hs.length) wk.vest = 'off';
       workers.push(wk);

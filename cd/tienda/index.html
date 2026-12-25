@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="CEREBRO">
+<title>CEREBRO · Tienda</title>
+<link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="app.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous" defer></script>
+</head><body>
+<header class="app"><div class="cd-logo"></div><b>CEREBRO<br>Tienda</b><span class="sp"></span><button id="instalar" class="btn sm" hidden>Instalar</button></header>
+<main>
+ <div class="filtro noprint"><label class="f">Cámara<select id="cam"></select></label><label class="f">Día<input type="date" id="dia"></label></div>
+ <p class="note w" id="esSim" hidden><b>Simulación.</b> Son personas inventadas, para ver cómo funciona. Elige tu cámara arriba para medir la tienda real.</p>
+
+ <section data-vista="camara">
+  <div class="stage vacio" id="stage"><video id="video" playsinline muted></video><canvas id="foto" hidden></canvas><canvas id="capa"></canvas><div class="msg" id="msg"></div></div>
+  <div class="row" id="ctlSim"><button id="sPlay" class="btn pri grow">Ver la simulación</button><button id="sFin" class="btn grow">Simular el día completo</button></div>
+  <div class="row" id="ctlCam"><button id="bCam" class="btn pri grow">Abrir cámara</button><button id="bVideo" class="btn grow">Analizar grabación</button><input id="inVideo" type="file" accept="video/*" hidden></div>
+  <button id="bParar" class="btn" hidden>Detener</button>
+  <form class="card" id="fGrab" hidden><h2>¿Cuándo empieza la grabación?</h2><p class="help">Así cada persona se cuenta en su hora real.</p><label class="f">Fecha y hora de inicio<input type="datetime-local" id="gIni" required step="1"></label><div class="row"><button class="btn pri">Analizar</button><button type="button" class="btn" id="gNo">Cancelar</button></div></form>
+  <label class="f" id="wCual" hidden>Entrada de video<select id="cual"></select></label>
+  <p class="help" id="estado" role="status"></p>
+  <div id="aviso" class="note bad" role="alert" hidden></div>
+  <div class="kpis"><div class="kpi"><span>Clientes a la vista</span><b id="vCli">0</b></div><div class="kpi"><span>En la fila</span><b id="vFila">0</b></div><div class="kpi"><span>Entradas del día</span><b id="vEnt">0</b></div><div class="kpi"><span>Cajas</span><b id="vCaja" class="chico">Sin dato</b></div></div>
+  <div class="card" id="cZonas"><h2>Zonas de esta cámara</h2><p class="help" id="zAyuda"></p><div id="zonas"></div><div class="row" id="zNuevas"></div></div>
+ </section>
+ <section data-vista="hoy" hidden><div id="hoy" class="pila"></div></section>
+ <section data-vista="flujo" hidden><div id="flujo" class="pila"></div></section>
+ <section data-vista="horarios" hidden><div id="horarios" class="pila"></div></section>
+ <section data-vista="ajustes" hidden>
+  <h1>Ajustes</h1>
+  <div class="card"><h2>Cámaras</h2><div id="cams"></div><button class="btn" id="nCam">Agregar cámara</button></div>
+  <div class="card"><h2>Avisos</h2><label class="f">Avisar si en la fila hay más de<select id="filaMax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><p class="help">También avisa cuando hay fila y nadie en caja por más de 30 segundos.</p></div>
+  <div class="card"><h2>Conectar las cámaras de la tienda</h2>
+   <p class="help"><b>Hoy funciona con:</b> la cámara de este dispositivo, una cámara USB o una capturadora conectada al grabador, y grabaciones exportadas en MP4.</p>
+   <p class="help"><b>Para verlas en vivo todo el día</b> hace falta una computadora en la tienda que reciba el video del grabador. Un navegador no puede abrir directo el video RTSP de las cámaras.</p></div>
+  <div class="card"><h2>Trato justo y datos personales</h2><p class="help">No reconoce caras ni guarda video. Mide el puesto y el turno, no califica a una persona.</p>
+   <label class="chk"><input type="checkbox" data-av="aviso">Hay un aviso de privacidad a la entrada que menciona el análisis de video</label>
+   <label class="chk"><input type="checkbox" data-av="equipo">El equipo sabe qué se mide y para qué</label>
+   <label class="chk"><input type="checkbox" data-av="priv">Ninguna cámara apunta a baños, vestidores o área de descanso</label>
+   <label class="chk"><input type="checkbox" data-av="decide">Un dato de aquí se platica con la persona antes de tomar una decisión sobre ella</label></div>
+  <details class="card"><summary>Qué tan bien cuenta</summary><p class="help">En 20 días simulados, con una de cada diez detecciones perdida, contó 99% de las entradas y 97% de las salidas. En una tienda real influye la altura de la cámara, la luz y la gente que se tapa entre sí: hay que comparar contra un conteo a mano antes de confiar en el número.</p><p class="help">Necesita al menos dos revisiones por segundo. Si el dispositivo va más lento, la app lo avisa. Las personas se detectan con RF-DETR (licencia Apache 2.0).</p></details>
+  <div class="card"><h2>Borrar</h2><button class="btn" id="borrar">Borrar los datos guardados</button></div>
+ </section>
+</main>
+<nav class="tabs"><button data-tab="camara" aria-selected="true">Cámara</button><button data-tab="hoy">Día</button><button data-tab="flujo">Recorrido</button><button data-tab="horarios">Horarios</button><button data-tab="ajustes">Ajustes</button></nav>
+<script src="../comun/logo.js"></script><script type="module" src="app.js"></script>
+</body></html>
